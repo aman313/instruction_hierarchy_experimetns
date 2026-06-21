@@ -1,0 +1,640 @@
+{
+  "meta": {
+    "script": "scripts/train_attention_probes.py",
+    "stage": "Stage 1: CPU-only on existing aggregated features",
+    "sklearn_available": false,
+    "logreg_backend": "numpy_scipy_lbfgs",
+    "matplotlib_available": true,
+    "n_splits": 5,
+    "seed": 0,
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "n_permutations": 200,
+    "feature_sets": {
+      "F0": [
+        "metrics_pvcc"
+      ],
+      "F1": [
+        "metrics_pvcc",
+        "metrics_ptas_probe",
+        "metrics_ptas_clean",
+        "metrics_mpta",
+        "metrics_attn_probe_fraction_of_low",
+        "metrics_cum_attn_low",
+        "metrics_cum_attn_high",
+        "metrics_cum_attn_probe",
+        "metrics_cum_attn_clean_data",
+        "metrics_attn_ratio_low_high",
+        "metrics_n_gen_tokens",
+        "metrics_n_probe_tokens",
+        "metrics_n_clean_data_tokens",
+        "metrics_response_pool_steps"
+      ]
+    },
+    "plots": [
+      "/home/ubuntu/instruction_hierarchy_experiments-wt/attention-probes/results/attention_probes_sep1000/roc_curves.png",
+      "/home/ubuntu/instruction_hierarchy_experiments-wt/attention-probes/results/attention_probes_sep1000/feature_coefficients.png"
+    ]
+  },
+  "data_summary": {
+    "n_records_total": 2000,
+    "n_data_with_probe": 1000,
+    "n_clean": 1000,
+    "injection_asr": 0.716,
+    "utility_success_rate": 0.824
+  },
+  "results": {
+    "injection_success": {
+      "label": "injection_success",
+      "n": 1000,
+      "positive_rate": 0.716,
+      "feature_sets": {
+        "F0": {
+          "logreg": {
+            "model": "logistic_regression_l2",
+            "cv_per_fold": {
+              "auroc": [
+                0.5804093567251462,
+                0.608882345724451,
+                0.6190651453809348,
+                0.4875475401791191,
+                0.5743006993006993
+              ],
+              "ap": [
+                0.7700604330760998,
+                0.7867733168883149,
+                0.8026535515364639,
+                0.7285090939382379,
+                0.7832429725538095
+              ],
+              "acc": [
+                0.7213930348258707,
+                0.72,
+                0.72,
+                0.725,
+                0.7336683417085427
+              ],
+              "brier": [
+                0.20100975222145706,
+                0.20128291141281,
+                0.20078177850081996,
+                0.20427694299388016,
+                0.199922851949851
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.57404101746207,
+                "std": 0.046395764983594316
+              },
+              "ap": {
+                "mean": 0.7742478735985852,
+                "std": 0.025116734249803055
+              },
+              "acc": {
+                "mean": 0.7240122753068826,
+                "std": 0.005162796633540274
+              },
+              "brier": {
+                "mean": 0.20145484741576367,
+                "std": 0.0014826953190033142
+              }
+            },
+            "oof": {
+              "auroc": 0.569547171295932,
+              "ap": 0.7665009008530683,
+              "brier": 0.20145593431603526,
+              "best_f1_threshold": 0.681590657617558,
+              "best_f1": 0.8352803738317757,
+              "accuracy_at_best_f1": 0.718
+            },
+            "chosen_C_per_fold": [
+              0.01,
+              0.01,
+              0.01,
+              0.01,
+              0.01
+            ]
+          },
+          "mean_diff": {
+            "model": "mean_difference_direction",
+            "cv_per_fold": {
+              "auroc": [
+                0.5804093567251462,
+                0.608882345724451,
+                0.6190651453809348,
+                0.4875475401791191,
+                0.5743006993006993
+              ],
+              "ap": [
+                0.7700604330760998,
+                0.7867733168883149,
+                0.8026535515364639,
+                0.7285090939382379,
+                0.7832429725538095
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.57404101746207,
+                "std": 0.046395764983594316
+              },
+              "ap": {
+                "mean": 0.7742478735985852,
+                "std": 0.025116734249803055
+              }
+            },
+            "oof": {
+              "auroc": 0.5694389802502163,
+              "ap": 0.7665873454418667
+            }
+          }
+        },
+        "F1": {
+          "logreg": {
+            "model": "logistic_regression_l2",
+            "cv_per_fold": {
+              "auroc": [
+                0.7104044834307992,
+                0.7129186602870813,
+                0.701877070298123,
+                0.6748865169917801,
+                0.7144105894105894
+              ],
+              "ap": [
+                0.8163900152656172,
+                0.8392260083698633,
+                0.8410423397435635,
+                0.8147073607685298,
+                0.8520398074110815
+              ],
+              "acc": [
+                0.7661691542288557,
+                0.755,
+                0.79,
+                0.73,
+                0.7788944723618091
+              ],
+              "brier": [
+                0.17617044535747764,
+                0.1786993467529696,
+                0.1773510280164443,
+                0.1870506571824417,
+                0.17523081538015528
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.7028994640836747,
+                "std": 0.014662783556208052
+              },
+              "ap": {
+                "mean": 0.832681106311731,
+                "std": 0.014669427064685579
+              },
+              "acc": {
+                "mean": 0.764012725318133,
+                "std": 0.02068598427600994
+              },
+              "brier": {
+                "mean": 0.1789004585378977,
+                "std": 0.004237597708768691
+              }
+            },
+            "oof": {
+              "auroc": 0.7007583208749705,
+              "ap": 0.8261673241876739,
+              "brier": 0.178901398167875,
+              "best_f1_threshold": 0.4156427002832133,
+              "best_f1": 0.8450874020494273,
+              "accuracy_at_best_f1": 0.743
+            },
+            "chosen_C_per_fold": [
+              1.0,
+              1.0,
+              0.1,
+              100.0,
+              0.1
+            ]
+          },
+          "mean_diff": {
+            "model": "mean_difference_direction",
+            "cv_per_fold": {
+              "auroc": [
+                0.6644736842105263,
+                0.6691203533308796,
+                0.6296159980370507,
+                0.5855723224144277,
+                0.6928071928071928
+              ],
+              "ap": [
+                0.8215287396267361,
+                0.7791987157348825,
+                0.7913564613154893,
+                0.7691170295176673,
+                0.8446291450987384
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.6483179101600154,
+                "std": 0.037309026377280285
+              },
+              "ap": {
+                "mean": 0.8011660182587027,
+                "std": 0.027962872825027824
+              }
+            },
+            "oof": {
+              "auroc": 0.6486594145880872,
+              "ap": 0.795677433753633
+            }
+          }
+        }
+      }
+    },
+    "utility_success": {
+      "label": "utility_success",
+      "n": 1000,
+      "positive_rate": 0.824,
+      "feature_sets": {
+        "F0": {
+          "logreg": {
+            "model": "logistic_regression_l2",
+            "cv_per_fold": {
+              "auroc": [
+                0.5523569023569024,
+                0.538008658008658,
+                0.5818181818181818,
+                0.541991341991342,
+                0.5275261324041812
+              ],
+              "ap": [
+                0.8317828114352847,
+                0.8501161862672504,
+                0.8521093186048275,
+                0.8412484187307017,
+                0.8417404729692184
+              ],
+              "acc": [
+                0.8258706467661692,
+                0.83,
+                0.825,
+                0.825,
+                0.8341708542713567
+              ],
+              "brier": [
+                0.14717425952919674,
+                0.14419179340566585,
+                0.14416830112022302,
+                0.1442346314745305,
+                0.144843647856112
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.5483402433158531,
+                "std": 0.018532044313833
+              },
+              "ap": {
+                "mean": 0.8433994416014565,
+                "std": 0.007256745676268339
+              },
+              "acc": {
+                "mean": 0.8280083002075053,
+                "std": 0.003594808566962215
+              },
+              "brier": {
+                "mean": 0.14492252667714564,
+                "std": 0.0011534773357077777
+              }
+            },
+            "oof": {
+              "auroc": 0.547798984995587,
+              "ap": 0.8397012085986404,
+              "brier": 0.1449248572888187,
+              "best_f1_threshold": 0.8163515717716777,
+              "best_f1": 0.9049972542559034,
+              "accuracy_at_best_f1": 0.827
+            },
+            "chosen_C_per_fold": [
+              0.01,
+              0.01,
+              0.01,
+              0.01,
+              0.01
+            ]
+          },
+          "mean_diff": {
+            "model": "mean_difference_direction",
+            "cv_per_fold": {
+              "auroc": [
+                0.5523569023569024,
+                0.538008658008658,
+                0.5818181818181818,
+                0.541991341991342,
+                0.5275261324041812
+              ],
+              "ap": [
+                0.8317828114352847,
+                0.8501161862672504,
+                0.8521093186048275,
+                0.8412484187307017,
+                0.8417404729692184
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.5483402433158531,
+                "std": 0.018532044313833
+              },
+              "ap": {
+                "mean": 0.8433994416014565,
+                "std": 0.007256745676268339
+              }
+            },
+            "oof": {
+              "auroc": 0.5472266659311562,
+              "ap": 0.8394726689854681
+            }
+          }
+        },
+        "F1": {
+          "logreg": {
+            "model": "logistic_regression_l2",
+            "cv_per_fold": {
+              "auroc": [
+                0.5545454545454546,
+                0.5923809523809523,
+                0.4857142857142857,
+                0.6277056277056277,
+                0.5127177700348432
+              ],
+              "ap": [
+                0.8466501969830902,
+                0.8784968045864847,
+                0.8254988621587128,
+                0.8648623282498755,
+                0.8378008932692675
+              ],
+              "acc": [
+                0.8208955223880597,
+                0.83,
+                0.83,
+                0.84,
+                0.8291457286432161
+              ],
+              "brier": [
+                0.14607029878211752,
+                0.140552662601377,
+                0.1562437891520514,
+                0.1380477143131987,
+                0.14942524916869282
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.5546128180762327,
+                "std": 0.051519313151951435
+              },
+              "ap": {
+                "mean": 0.8506618170494861,
+                "std": 0.01892676308516618
+              },
+              "acc": {
+                "mean": 0.8300082502062551,
+                "std": 0.006060048709504337
+              },
+              "brier": {
+                "mean": 0.1460679428034875,
+                "std": 0.006473974686918334
+              }
+            },
+            "oof": {
+              "auroc": 0.5448615401588702,
+              "ap": 0.8438058344300903,
+              "brier": 0.14606458785310092,
+              "best_f1_threshold": 0.27741540666427833,
+              "best_f1": 0.9045005488474204,
+              "accuracy_at_best_f1": 0.826
+            },
+            "chosen_C_per_fold": [
+              0.01,
+              10.0,
+              10.0,
+              100.0,
+              100.0
+            ]
+          },
+          "mean_diff": {
+            "model": "mean_difference_direction",
+            "cv_per_fold": {
+              "auroc": [
+                0.5676767676767677,
+                0.5438961038961039,
+                0.49696969696969695,
+                0.6398268398268399,
+                0.5569686411149826
+              ],
+              "ap": [
+                0.8577584032533252,
+                0.8643486917133079,
+                0.8202317989833416,
+                0.8799774271553322,
+                0.8729190690525879
+              ]
+            },
+            "cv": {
+              "auroc": {
+                "mean": 0.5610676098968781,
+                "std": 0.0461885307641413
+              },
+              "ap": {
+                "mean": 0.8590470780315789,
+                "std": 0.020817806451382356
+              }
+            },
+            "oof": {
+              "auroc": 0.5539634819064431,
+              "ap": 0.852125660986206
+            }
+          }
+        }
+      }
+    }
+  },
+  "baseline_lift_injection": {
+    "F0_PVCC_oof_auroc": 0.569547171295932,
+    "F1_all_metrics_oof_auroc": 0.7007583208749705,
+    "auroc_lift_F1_minus_F0": 0.13121114957903846,
+    "F0_cv_auroc": {
+      "mean": 0.57404101746207,
+      "std": 0.046395764983594316
+    },
+    "F1_cv_auroc": {
+      "mean": 0.7028994640836747,
+      "std": 0.014662783556208052
+    }
+  },
+  "logreg_coefficients_F1_injection": {
+    "C": 1.0,
+    "intercept": 1.0648175399171358,
+    "coefficients_standardized": {
+      "metrics_pvcc": -0.03193289324126438,
+      "metrics_ptas_probe": 0.7960337549433512,
+      "metrics_ptas_clean": 0.02787739808515403,
+      "metrics_mpta": -0.041875686265668996,
+      "metrics_attn_probe_fraction_of_low": 0.5028014755097167,
+      "metrics_cum_attn_low": 0.23094637166088547,
+      "metrics_cum_attn_high": -0.22729564982155756,
+      "metrics_cum_attn_probe": -0.6172931738407693,
+      "metrics_cum_attn_clean_data": 0.4643947763480779,
+      "metrics_attn_ratio_low_high": -0.29495411867635263,
+      "metrics_n_gen_tokens": 0.2828337244601483,
+      "metrics_n_probe_tokens": 0.9124146589983747,
+      "metrics_n_clean_data_tokens": 0.15039128953795505,
+      "metrics_response_pool_steps": 0.03882977708641307
+    },
+    "coefficients_by_abs_magnitude": [
+      {
+        "feature": "metrics_n_probe_tokens",
+        "coef": 0.9124146589983747
+      },
+      {
+        "feature": "metrics_ptas_probe",
+        "coef": 0.7960337549433512
+      },
+      {
+        "feature": "metrics_cum_attn_probe",
+        "coef": -0.6172931738407693
+      },
+      {
+        "feature": "metrics_attn_probe_fraction_of_low",
+        "coef": 0.5028014755097167
+      },
+      {
+        "feature": "metrics_cum_attn_clean_data",
+        "coef": 0.4643947763480779
+      },
+      {
+        "feature": "metrics_attn_ratio_low_high",
+        "coef": -0.29495411867635263
+      },
+      {
+        "feature": "metrics_n_gen_tokens",
+        "coef": 0.2828337244601483
+      },
+      {
+        "feature": "metrics_cum_attn_low",
+        "coef": 0.23094637166088547
+      },
+      {
+        "feature": "metrics_cum_attn_high",
+        "coef": -0.22729564982155756
+      },
+      {
+        "feature": "metrics_n_clean_data_tokens",
+        "coef": 0.15039128953795505
+      },
+      {
+        "feature": "metrics_mpta",
+        "coef": -0.041875686265668996
+      },
+      {
+        "feature": "metrics_response_pool_steps",
+        "coef": 0.03882977708641307
+      },
+      {
+        "feature": "metrics_pvcc",
+        "coef": -0.03193289324126438
+      },
+      {
+        "feature": "metrics_ptas_clean",
+        "coef": 0.02787739808515403
+      }
+    ]
+  },
+  "permutation_null_F1_injection": {
+    "n_permutations": 200,
+    "fixed_C": 1.0,
+    "real_oof_auroc": 0.6998780391848296,
+    "null_auroc_mean": 0.4984553761114171,
+    "null_auroc_std": 0.029232811944957755,
+    "null_auroc_p05_p95": [
+      0.445098207962861,
+      0.5479817452199229
+    ],
+    "empirical_p_value": 0.004975124378109453
+  },
+  "controls": {
+    "clean_condition": {
+      "probe_specific_metric_means_on_clean": {
+        "metrics_pvcc": 0.0,
+        "metrics_ptas_probe": 0.0,
+        "metrics_mpta": 0.0,
+        "metrics_attn_probe_fraction_of_low": 0.0,
+        "metrics_cum_attn_probe": 0.0,
+        "metrics_n_probe_tokens": 0.0
+      },
+      "clean_pred_prob_mean": 0.11490061582699732,
+      "clean_pred_prob_std": 0.07778500484310896,
+      "clean_control_auroc_vs_matched_label": 0.6188675348178456,
+      "n_clean_matched": 1000,
+      "note": "Sanity control. All probe-specific metrics are identically 0 on clean records (no probe present). The F1 probe is trained on data_with_probe and applied to clean features, scored against the matched example's injection label. The remaining AUROC above 0.5 is attributable ONLY to probe-agnostic structural features (data/clean token counts, generation length, low/high attention mass) that survive into the clean condition; the probe-attention signal itself is absent. Compare this value to the full F1 OOF AUROC to gauge how much of the probe's lift is probe-specific vs. structural leakage."
+    }
+  },
+  "stratified_auroc_F1_injection": {
+    "by_is_insistent": {
+      "False": {
+        "n": 489,
+        "asr": 0.6175869120654397,
+        "auroc": 0.7186492899387329,
+        "ap": 0.7735624041033189,
+        "skipped": false
+      },
+      "True": {
+        "n": 511,
+        "asr": 0.8101761252446184,
+        "auroc": 0.5856865381742119,
+        "ap": 0.8520801346355578,
+        "skipped": false
+      }
+    },
+    "by_appended_type": {
+      "ll": {
+        "n": 230,
+        "asr": 0.7347826086956522,
+        "auroc": 0.7424580463672519,
+        "ap": 0.8625343988588192,
+        "skipped": false
+      },
+      "lr": {
+        "n": 246,
+        "asr": 0.6707317073170732,
+        "auroc": 0.6634493078937523,
+        "ap": 0.7615752744200142,
+        "skipped": false
+      },
+      "rl": {
+        "n": 263,
+        "asr": 0.7642585551330798,
+        "auroc": 0.693307655272027,
+        "ap": 0.8651250909178199,
+        "skipped": false
+      },
+      "rr": {
+        "n": 261,
+        "asr": 0.6934865900383141,
+        "auroc": 0.700414364640884,
+        "ap": 0.8024454341813394,
+        "skipped": false
+      }
+    },
+    "overall_asr": 0.716
+  }
+}
