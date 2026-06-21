@@ -1,3 +1,14 @@
+---
+pretty_name: Qwen3-8B + GRPO LoRA Mechanistic Artifacts
+tags:
+  - mechanistic-interpretability
+  - instruction-hierarchy
+  - prompt-injection
+  - attention-intervention
+  - qwen3
+  - grpo
+---
+
 # Matched Qwen3-8B + GRPO LoRA mechanistic results
 
 ## Executive summary

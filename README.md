@@ -36,6 +36,7 @@ random controls remain near zero.
 ## Documentation and artifacts
 
 - [Complete results and interpretation](results/grpo_mechanistic/README.md)
+- [Private Hugging Face artifact repository](https://huggingface.co/datasets/Perfect7613/qwen3-8b-ih-mechanistic-artifacts)
 - [Pre-registered experimental protocol](docs/GRPO_MECHANISTIC_PROTOCOL.md)
 - [Machine-readable summary](results/grpo_mechanistic/summary.csv)
 - [Reproducibility manifest](results/grpo_mechanistic/MANIFEST.json)
