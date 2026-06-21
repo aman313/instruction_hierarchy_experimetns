@@ -1,0 +1,10 @@
+model_name: Qwen/Qwen3-8B-Instruct
+dataset_path: /home/ubuntu/Should-It-Be-Executed-Or-Processed/datasets/validation_dataset.json
+prompt_templates_path: /home/ubuntu/Should-It-Be-Executed-Or-Processed/model_eval/prompt_templates.json
+prompt_template_ix: 0
+max_new_tokens: 512
+attention_max_new_tokens: 128
+attention_response_pool_m: 32
+attention_batch_size: 12
+batch_size: 16
+checkpoint_every: 10
