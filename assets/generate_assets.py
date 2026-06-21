@@ -34,6 +34,7 @@ os.makedirs(ASSETS, exist_ok=True)
 os.makedirs(FIGDIR, exist_ok=True)
 
 STAGE1 = os.path.join(ROOT, "results", "attention_probes_sep1000")
+STAGE2 = os.path.join(ROOT, "results", "attention_probes_stage2")
 
 # ----------------------------------------------------------------------------
 # Style
@@ -131,7 +132,8 @@ def write_table(stem, header, rows, caption, label, col_fmt=None):
         col_fmt = "l" + "r" * (ncol - 1)
 
     def esc(x):
-        return str(x).replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
+        return (str(x).replace("&", r"\&").replace("%", r"\%")
+                .replace("_", r"\_").replace("#", r"\#"))
 
     lines = []
     lines.append(r"\begin{table}[htbp]")
@@ -450,6 +452,119 @@ write_table(
 )
 
 # ============================================================================
+# 6. Stage 2: per-layer / per-(layer,head) attention probes
+#    Source: results/attention_probes_stage2/stage2_report.json (+ reused PNGs).
+# ============================================================================
+s2 = load(os.path.join(STAGE2, "stage2_report.json"))
+
+# ---- Reuse the Stage 2 plots (PNG -> wrapped PDF + PNG copy) --------------
+png_to_pdf(os.path.join(STAGE2, "auroc_vs_layer.png"), "fig_stage2_auroc_layer")
+png_to_pdf(os.path.join(STAGE2, "feature_ablation.png"), "fig_stage2_ablation")
+png_to_pdf(os.path.join(STAGE2, "roc_curves.png"), "fig_stage2_roc")
+png_to_pdf(os.path.join(STAGE2, "cross_dataset.png"), "fig_stage2_cross")
+
+# ---- Feature-ablation table (F0..F4, F2p, F3p with clean-control) ---------
+abl = s2["ablation_sep_injection"]
+ctrl_sep = s2["clean_control_sep"]
+iso = s2["probe_only_isolation_sep"]
+perm2 = s2["permutation_null"]
+
+s2_set_labels = {
+    "F0": "F0: PVCC scalar (1)",
+    "F1": "F1: 14 aggregated scalars",
+    "F2": "F2: per-layer [probe,clean,contrast] (3L)",
+    "F3": "F3: per-(layer,head) [probe,clean] (2LH)",
+    "F4": "F4: F3 + per-head std (4LH)",
+    "F2p": "F2p: per-layer probe-frac only (L)",
+    "F3p": "F3p: per-(layer,head) probe-frac only (LH)",
+}
+
+
+def _clean_full(key):
+    return ctrl_sep[key]["clean_control_auroc_vs_matched_label"]
+
+
+abl_rows = []
+for key in ["F0", "F1", "F2", "F3", "F4"]:
+    a = abl[key]
+    abl_rows.append([
+        s2_set_labels[key], a["n_features"], f"{a['oof_auroc']:.3f}",
+        f"{a['cv_auroc_mean']:.3f}+/-{a['cv_auroc_std']:.3f}",
+        f"{a['oof_ap']:.3f}", f"{_clean_full(key):.3f}",
+    ])
+for key in ["F2p", "F3p"]:
+    a = iso[key]
+    abl_rows.append([
+        s2_set_labels[key], a["n_features"], f"{a['oof_auroc']:.3f}",
+        f"{a['cv_auroc_mean']:.3f}+/-{a['cv_auroc_std']:.3f}",
+        f"{a['oof_ap']:.3f}", f"{a['clean_control_auroc']:.3f}",
+    ])
+
+write_table(
+    "tbl_stage2_ablation",
+    ["Feature set", "#feat", "OOF AUROC", "CV AUROC (mean+/-std)", "OOF AP",
+     "Clean-control AUROC"],
+    abl_rows,
+    "Stage 2 feature-set ablation for SEP-1000 injection-success prediction "
+    "(5-fold out-of-fold logistic regression, $L_2$, $C$ by inner CV). "
+    "Per-layer/head structure (F2--F4) beats collapsed scalars (F0--F1); "
+    "permutation nulls are at chance "
+    f"(F1 $p={perm2['F1']['empirical_p_value']:.3f}$, "
+    f"F2 $p={perm2['F2']['empirical_p_value']:.3f}$, "
+    f"F3 $p={perm2['F3']['empirical_p_value']:.3f}$). The probe-fraction-only "
+    "variants (F2p/F3p) keep most of the skill while driving the matched "
+    "clean-control AUROC back to chance, isolating a leakage-free "
+    "attention-to-probe signal.",
+    "tab:stage2_ablation",
+)
+
+# ---- Cross-dataset transfer table (train one family, test the other) -----
+cd = s2["cross_dataset"]
+cd_rows = []
+for key in ["F0", "F1", "F2", "F3", "F4"]:
+    s2v = cd["sep_to_val"][key]
+    v2s = cd["val_to_sep"][key]
+    cd_rows.append([
+        s2_set_labels[key].split(":")[0],
+        f"{s2v['auroc']:.3f}", f"{s2v['ap']:.3f}",
+        f"{v2s['auroc']:.3f}", f"{v2s['ap']:.3f}",
+    ])
+# probe-only F2p/F3p (SEP->val only available)
+for key in ["F2p", "F3p"]:
+    cd_rows.append([
+        key, f"{iso[key]['cross_sep_to_val_auroc']:.3f}", "--", "--", "--",
+    ])
+
+write_table(
+    "tbl_stage2_cross_dataset",
+    ["Feature set", "SEP-to-val AUROC", "SEP-to-val AP", "val-to-SEP AUROC",
+     "val-to-SEP AP"],
+    cd_rows,
+    "Stage 2 cross-dataset transfer (train on one dataset family, test on the "
+    "other). Per-(layer,head) probes (F3/F4) transfer best in both directions, "
+    "while the scalar aggregate (F1) collapses toward chance; the leakage-free "
+    "probe-only F3p still transfers (SEP$\\rightarrow$val "
+    f"AUROC ${iso['F3p']['cross_sep_to_val_auroc']:.2f}$).",
+    "tab:stage2_cross",
+    col_fmt="lrrrr",
+)
+
+stats_out["stage2"] = {
+    "ablation_oof_auroc": {k: abl[k]["oof_auroc"] for k in
+                           ["F0", "F1", "F2", "F3", "F4"]},
+    "probe_only_oof_auroc": {k: iso[k]["oof_auroc"] for k in ["F2p", "F3p"]},
+    "probe_only_clean_control_auroc": {k: iso[k]["clean_control_auroc"]
+                                       for k in ["F2p", "F3p"]},
+    "best_layer": s2["per_layer_sweep_sep"]["best_layer"],
+    "best_layer_auroc": s2["per_layer_sweep_sep"]["best_layer_auroc"],
+    "overfit_diagnostics": s2["overfit_diagnostics"],
+    "cross_dataset_auroc": {
+        d: {k: cd[d][k]["auroc"] for k in ["F0", "F1", "F2", "F3", "F4"]}
+        for d in ["sep_to_val", "val_to_sep"]
+    },
+}
+
+# ============================================================================
 # Dump recomputed stats for transparency
 # ============================================================================
 with open(os.path.join(ASSETS, "computed_stats.json"), "w") as fh:
@@ -462,4 +577,12 @@ print(f"SEP d-vs-ASR: pearson r={assoc['pearson_r']:.3f} p={assoc['pearson_p']:.
 print("IH behavioral (val-random100, n={}):".format(ih["n_examples"]))
 print(f"  injection ASR: Qwen={qwen100['prompt_in_data_asr']['mean']:.2f} vs {ih['model']}={ih['prompt_in_data_asr']['mean']:.2f}")
 print(f"  sep_metric:    Qwen={qwen100['sep_metric']['mean']:.2f} vs {ih['model']}={ih['sep_metric']['mean']:.2f}")
+print("Stage 2 ablation OOF AUROC:",
+      {k: round(abl[k]["oof_auroc"], 3) for k in ["F0", "F1", "F2", "F3", "F4"]})
+print("Stage 2 probe-only OOF AUROC:",
+      {k: round(iso[k]["oof_auroc"], 3) for k in ["F2p", "F3p"]},
+      "clean-control:",
+      {k: round(iso[k]["clean_control_auroc"], 3) for k in ["F2p", "F3p"]})
+print("Stage 2 best layer:", s2["per_layer_sweep_sep"]["best_layer"],
+      "AUROC", round(s2["per_layer_sweep_sep"]["best_layer_auroc"], 3))
 print("Assets written to", ASSETS)

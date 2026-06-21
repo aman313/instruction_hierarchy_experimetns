@@ -19,25 +19,45 @@
         probe size/attention-share features, not the PVCC ratio, and partly by
         probe-agnostic structural leakage (clean-control AUROC $0.62$)
         (Section~\ref{sec:stage1}).
+  \item \emph{Per-layer and per-head structure is the real signal}
+        (Section~\ref{sec:stage2}). Out-of-fold AUROC climbs monotonically with
+        attention structure (F1 aggregate $0.70$ $\to$ per-layer $0.79$ $\to$
+        per-head $0.84$). A \emph{leakage-free} probe-only per-head probe (F3p)
+        reaches AUROC $0.83$ with its matched clean-control at chance ($0.49$)---
+        well above Stage~1's leaky $0.70$ and its $0.62$ structural floor. The
+        signal localizes to the mid-stack (per-layer AUROC peaks at layer~$18$)
+        and transfers across dataset families (per-head SEP$\rightarrow$validation
+        AUROC $0.78$--$0.80$, where the scalar aggregate collapses to $0.64$),
+        so attention-to-probe is a real, localizable, and transferable predictor
+        of injection success---not a structural artifact.
 \end{enumerate}
 
 \paragraph{Limitations.}
-(i) All metrics are scalar aggregates over the first $m=32$ response tokens and
-over pooled attention; they discard per-layer and per-head structure where a
-sharper injection signature may live. (ii) The clean-control AUROC of $0.62$
-shows that some apparent probe skill is structural; effect sizes should be read
-against that floor. (iii) Effect sizes use the normal-approximation analytic CI
-for Cohen's $d$; bootstrap CIs (available in the upstream stratified report) are
-consistent but slightly wider in small strata. (iv) Success labels come from the
-automated SEP/validation ASR judges and inherit their noise. (v) Results are for
-a single model (Qwen3-8B) and two dataset families; cross-family generalization
-is untested here.
+(i) The Stage~1 metrics are scalar aggregates over the first $m=32$ response
+tokens and over pooled attention; Stage~2 (Section~\ref{sec:stage2}) now exploits
+the discarded per-layer/head structure, but its high-capacity sets (F3/F4)
+memorize the training split (train$-$OOF gap $\approx0.15$) and rely on strong
+$L_2$ to generalize. (ii) The Stage~1 clean-control AUROC of $0.62$ shows that
+some apparent probe skill is structural; Stage~2 addresses this with the
+probe-only F2p/F3p variants (clean-control at chance), but the full Stage~2 sets
+still absorb leakage (clean-control up to $0.79$) and should be read with that
+caveat. (iii) Effect sizes use the normal-approximation analytic CI for Cohen's
+$d$; bootstrap CIs (available in the upstream stratified report) are consistent
+but slightly wider in small strata. (iv) Success labels come from the automated
+SEP/validation ASR judges and inherit their noise. (v) Results are for a single
+model (Qwen3-8B); cross-\emph{dataset} generalization is now demonstrated
+(Stage~2 transfer between SEP and validation), but cross-\emph{model} and
+cross-scale generalization remain untested here.
 
-\paragraph{Stage 2 (in progress).}
-A sibling effort is training per-layer and per-head probes and evaluating
-cross-dataset generalization (train on one family, test on the other). Those
-results---which directly target limitations (i) and (v)---will be appended to
-this report when complete.
+\paragraph{From correlation toward mechanism.}
+Stage~2 sharpens the correlational picture into a localized, transferable
+signal---a leakage-free per-head probe (AUROC $0.83$) concentrated in the
+mid-stack (peak layer~$18$) that generalizes across dataset families. That
+localization is exactly the target set the queued causal experiments need:
+attention knockout/steering and activation patching can now be aimed at the
+identified mid-stack layers/heads to test whether attention-to-probe
+\emph{causes} injection success rather than merely predicting it
+(Section~\ref{sec:future}).
 
 \paragraph{Reproducibility.}
 Every figure and table in this report is regenerated from the upstream result

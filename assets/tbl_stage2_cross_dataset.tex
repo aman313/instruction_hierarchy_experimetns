@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Stage 2 cross-dataset transfer (train on one dataset family, test on the other). Per-(layer,head) probes (F3/F4) transfer best in both directions, while the scalar aggregate (F1) collapses toward chance; the leakage-free probe-only F3p still transfers (SEP$\rightarrow$val AUROC $0.80$).}
+  \label{tab:stage2_cross}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Feature set & SEP-to-val AUROC & SEP-to-val AP & val-to-SEP AUROC & val-to-SEP AP \\
+    \midrule
+    F0 & 0.710 & 0.586 & 0.573 & 0.768 \\
+    F1 & 0.643 & 0.480 & 0.604 & 0.773 \\
+    F2 & 0.706 & 0.534 & 0.596 & 0.775 \\
+    F3 & 0.784 & 0.653 & 0.722 & 0.846 \\
+    F4 & 0.797 & 0.646 & 0.751 & 0.881 \\
+    F2p & 0.736 & -- & -- & -- \\
+    F3p & 0.799 & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}

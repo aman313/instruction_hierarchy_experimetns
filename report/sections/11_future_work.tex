@@ -21,12 +21,15 @@ random-span control. A positive result would upgrade PVCC from a detector to a
 mechanism; a null would falsify the attention story and redirect effort
 downstream (value/MLP/unembedding).
 
-\paragraph{3. Richer probes (Stage~2).} The concurrent Stage~2 effort---per-layer
-and per-head attention probes---both improves detection and supplies the causal
-target set for Experiments~A and~C (Section~\ref{sec:expD}). Beyond linear
-probes, sparse autoencoders or directional probes on the residual stream could
-localise an ``instruction-vs-data role'' feature whose suppression under IH
-training would be the cleanest possible mechanistic signature.
+\paragraph{3. Richer probes (Stage~2, now complete).} Stage~2
+(Section~\ref{sec:stage2})---per-layer and per-head attention probes---both
+improved detection (leakage-free per-head AUROC $0.83$) and supplied the causal
+target set for Experiments~A and~C (Section~\ref{sec:expD}): the signal localizes
+to the mid-stack (peak layer~$18$), so the knockout/patching sweeps can be aimed
+there first. Beyond linear probes, sparse autoencoders or directional probes on
+the residual stream could localise an ``instruction-vs-data role'' feature whose
+suppression under IH training would be the cleanest possible mechanistic
+signature.
 
 \paragraph{4. Cross-model and cross-scale generalization.} Repeat the behavioral
 contrast across more models (other IH-trained hosted models; the seven SEP base

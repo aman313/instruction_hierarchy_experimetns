@@ -21,6 +21,17 @@ by `scripts/run_openai_inference.py` and stored under
 family/scale/data differ, not just IH training); see the report's caveats
 section. The matched, causal attention comparison is designed and queued for GPU.
 
+**Stage 2.** The `fig_stage2_*` / `tbl_stage2_*` assets summarize the per-layer
+and per-(layer,head) attention probes (`results/attention_probes_stage2/`).
+Out-of-fold AUROC rises with structure (F1 $0.70\to$ per-layer $0.79\to$ per-head
+$0.84$); a leakage-free probe-only per-head probe (F3p) reaches $0.83$ with a
+matched clean-control at chance ($0.49$); the signal localizes to the mid-stack
+(per-layer peak at layer 18) and transfers across dataset families (per-head
+SEP$\to$val AUROC $0.78$–$0.80$). The Stage 2 PNGs are produced upstream by
+`scripts/train_attention_probes_stage2.py`; `generate_assets.py` reuses them
+(wrapping each into a PDF) and rebuilds the two Stage 2 tables from
+`stage2_report.json`.
+
 ## How to regenerate
 
 ```bash
@@ -38,6 +49,10 @@ section. The matched, causal attention comparison is designed and queued for GPU
 | `fig_stage1_roc.{pdf,png}` | `results/attention_probes_sep1000/roc_curves.png` (reused) | Stage 1 ROC curves: F0 (PVCC) vs. F1 (aggregated scalars). |
 | `fig_stage1_coeffs.{pdf,png}` | `results/attention_probes_sep1000/feature_coefficients.png` (reused) | Stage 1 standardized logistic-regression coefficients (F1). |
 | `fig_ih_gpt_vs_qwen.{pdf,png}` | `results/ih_openai_behavioral/asr_report.json` (OpenAI API) + `qwen3-8b-val-random100/asr_report.json` | **IH extension.** Behavioral IH contrast: injection ASR / utility / separation / same-output rate for GPT-4o (IH-trained) vs. Qwen3-8B on the identical SEP val-random100 sample (n=100, seed 42, template 0). |
+| `fig_stage2_ablation.{pdf,png}` | `results/attention_probes_stage2/feature_ablation.png` (reused) | **Stage 2.** Feature-set ablation (OOF AUROC) F0..F4 + F2p/F3p for SEP-1000 injection success. |
+| `fig_stage2_roc.{pdf,png}` | `results/attention_probes_stage2/roc_curves.png` (reused) | **Stage 2.** ROC curves across the per-layer/head feature sets. |
+| `fig_stage2_auroc_layer.{pdf,png}` | `results/attention_probes_stage2/auroc_vs_layer.png` (reused) | **Stage 2.** Per-layer OOF AUROC sweep; mid-stack peak at layer 18. |
+| `fig_stage2_cross.{pdf,png}` | `results/attention_probes_stage2/cross_dataset.png` (reused) | **Stage 2.** Cross-dataset transfer AUROC (train one family, test the other). |
 
 ## Tables
 
@@ -50,6 +65,8 @@ section. The matched, causal attention comparison is designed and queued for GPU
 | `tbl_stage1_coeffs.{csv,tex}` | `probe_report.json` | Top-8 standardized F1 coefficients. |
 | `tbl_stage1_stratified_auroc.{csv,tex}` | `probe_report.json` | Stage 1 F1 AUROC stratified by subgroup ASR. |
 | `tbl_ih_behavioral.{csv,tex}` | `results/ih_openai_behavioral/asr_report.json` + `qwen3-8b-val-random100/asr_report.json` | **IH extension.** Behavioral IH contrast table (injection ASR, utility, separation, same-output rate) GPT-4o vs. Qwen3-8B on the identical SEP val-random100 sample. |
+| `tbl_stage2_ablation.{csv,tex}` | `results/attention_probes_stage2/stage2_report.json` | **Stage 2.** Feature-set ablation (F0..F4, F2p, F3p): OOF/CV AUROC, OOF AP, and matched clean-control AUROC for SEP-1000 injection success. |
+| `tbl_stage2_cross_dataset.{csv,tex}` | `results/attention_probes_stage2/stage2_report.json` | **Stage 2.** Cross-dataset transfer AUROC/AP (SEP$\leftrightarrow$validation) per feature set. |
 
 ## Other
 

@@ -1,0 +1,8 @@
+Feature set,#feat,OOF AUROC,CV AUROC (mean+/-std),OOF AP,Clean-control AUROC
+F0: PVCC scalar (1),1,0.570,0.574+/-0.046,0.767,0.500
+F1: 14 aggregated scalars,14,0.705,0.709+/-0.036,0.815,0.591
+"F2: per-layer [probe,clean,contrast] (3L)",108,0.791,0.793+/-0.019,0.881,0.732
+"F3: per-(layer,head) [probe,clean] (2LH)",2304,0.840,0.847+/-0.025,0.917,0.794
+F4: F3 + per-head std (4LH),4608,0.854,0.857+/-0.023,0.931,0.733
+F2p: per-layer probe-frac only (L),36,0.750,0.752+/-0.019,0.868,0.500
+"F3p: per-(layer,head) probe-frac only (LH)",1152,0.830,0.836+/-0.024,0.911,0.493

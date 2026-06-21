@@ -18,7 +18,7 @@
 \title{Attention-Probe Detection of Prompt Injection in Qwen3-8B:\\
        PVCC Effect Sizes Across Validation and SEP Data,\\
        and the Attention Mechanism of the Instruction Hierarchy\\
-       \large (Stage 1 / interim report, with IH extension)}
+       \large (Stages 1--2, with IH extension)}
 \author{Instruction-Hierarchy Experiments}
 \date{\today}
 
@@ -40,7 +40,17 @@ hypothesis ``lower ASR $\Rightarrow$ larger $d$'' is \emph{not} supported across
 11 strata (Pearson $r=+0.28$, $p=0.41$). A Stage~1 linear probe shows PVCC alone
 is weak (AUROC $0.57$) but a 14-feature aggregate reaches AUROC $0.70$
 (permutation $p=0.005$), driven largely by probe token-count and probe-attention
-share rather than PVCC itself. We then extend the study toward the
+share rather than PVCC itself---though $\sim$$0.62$ of that is probe-agnostic
+structural leakage. Stage~2 reopens the discarded per-layer/head structure:
+out-of-fold AUROC climbs monotonically (F1 $0.70$ $\to$ per-layer $0.79$ $\to$
+per-head $0.84$), and---crucially---a \emph{leakage-free} probe-only per-head
+probe still reaches AUROC $0.83$ with a matched clean-control at chance ($0.49$),
+versus Stage~1's leaky $0.70$/$0.62$. This structured signal localizes to the
+mid-stack (per-layer AUROC peaks at layer~$18$) and transfers across dataset
+families (per-head SEP$\rightarrow$validation AUROC $0.78$--$0.80$, where the
+scalar aggregate collapses to $0.64$), establishing attention-to-probe as a real,
+localizable, and transferable predictor of injection success rather than a
+structural artifact. We then extend the study toward the
 \emph{instruction hierarchy} (IH) \cite{wallace2024ih}: on the identical SEP
 validation sample, an IH-trained hosted model (\texttt{gpt-4o-2024-08-06}) nearly
 halves injection success (prompt-in-data ASR $0.23$ vs.\ Qwen's $0.40$) while
@@ -51,8 +61,7 @@ falsifiable program of causal experiments (attention knockout/steering on the
 open Qwen3-8B; a matched IH-vs-base attention contrast; activation/attention
 patching) that is \emph{queued for GPU} rather than run here, and report that the
 SEP separation-training recipe plus matched open bases make that clean ablation
-cheaply reproducible. Stage~2 (per-layer/head probes and cross-dataset
-generalization) is in progress and will be appended.
+cheaply reproducible.
 \end{abstract}
 
 \tableofcontents
@@ -65,6 +74,7 @@ generalization) is in progress and will be appended.
 \input{sections/03_pvcc_effect}
 \input{sections/04_stratified}
 \input{sections/05_stage1_probe}
+\input{sections/05b_stage2}
 
 \part*{Part II --- The instruction-hierarchy mechanism}
 \addcontentsline{toc}{section}{Part II --- The instruction-hierarchy mechanism}

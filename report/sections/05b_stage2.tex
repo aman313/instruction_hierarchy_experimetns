@@ -1,0 +1,117 @@
+\section{Stage 2: Per-Layer and Per-Head Attention Probes}
+\label{sec:stage2}
+
+Stage~1 deliberately collapsed attention into scalar aggregates and paid for it
+twice: the genuinely injection-specific lift over the structural floor was modest
+(AUROC $0.70$ vs.\ clean-control $0.62$), and per-layer/head structure---where a
+sharper signature might live---was discarded entirely (limitation~(i) of
+Section~\ref{sec:concl}). Stage~2 reopens that structure. We extract, for every
+example, the per-(layer,head) fraction of early-response attention paid to the
+probe and to the clean data ($L=36$ layers, $H=32$ heads), and train the same
+CPU-only $L_2$ logistic-regression pipeline (numpy/scipy L-BFGS, inner-CV $C$,
+5-fold out-of-fold scoring) on a ladder of feature sets of increasing structure:
+\textbf{F0} (PVCC scalar), \textbf{F1} (the 14 Stage~1 aggregates), \textbf{F2}
+(per-layer [probe, clean, contrast]), \textbf{F3} (per-(layer,head) [probe,
+clean]), and \textbf{F4} (F3 plus per-(layer,head) standard deviations). To
+separate real signal from structural leakage we add two \emph{probe-fraction
+only} variants, \textbf{F2p} and \textbf{F3p}, which zero out every clean-data
+feature.
+
+\input{../assets/tbl_stage2_ablation.tex}
+
+\paragraph{Structure beats collapsed scalars.}
+Out-of-fold AUROC climbs monotonically with structure
+(Table~\ref{tab:stage2_ablation}, Figure~\ref{fig:stage2_ablation}): F0 $0.57$
+$\to$ F1 $0.70$ $\to$ F2 $0.79$ $\to$ F3 $0.84$ $\to$ F4 $0.85$. The jump from
+the 14 scalar aggregates (F1, $0.70$) to per-layer features (F2, $0.79$) and then
+per-head features (F3, $0.84$) is an absolute $+0.14$ over Stage~1, and every set
+above F0 sits far above its permutation null (null mean AUROC $\approx0.50$;
+empirical $p=0.005$ for F1 and F2, $p=0.01$ for F3). The discriminative content
+therefore lives in \emph{where} attention lands across layers and heads, not in
+any single collapsed ratio.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stage2_ablation.pdf}
+    \caption{Feature-set ablation (OOF AUROC).}
+    \label{fig:stage2_ablation}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stage2_roc.pdf}
+    \caption{ROC curves across feature sets.}
+    \label{fig:stage2_roc}
+  \end{subfigure}
+  \caption{Stage~2 per-layer/head probes for SEP-1000 injection-success
+  prediction. Adding layer and head structure lifts AUROC from $0.70$ (Stage~1
+  aggregate) to $0.84$ (per-head).}
+  \label{fig:stage2}
+\end{figure}
+
+\paragraph{Leakage-free isolation of the probe signal.}
+The richer feature sets also absorb \emph{more} structural leakage: the
+clean-control AUROC (the probe applied to matched clean records, scored against
+the matched injection label) rises with the full sets, $0.59$ (F1) $\to$ $0.73$
+(F2) $\to$ $0.79$ (F3). This is the Stage~1 caveat, amplified. The decisive
+control is the probe-fraction-only ladder: F2p and F3p retain almost all of the
+skill (OOF AUROC $0.75$ and $0.83$) while their matched clean-control AUROC
+collapses to chance ($0.50$ and $0.49$). In other words, once the clean-data
+channel is removed, the attention-to-probe signal alone still reaches AUROC
+$0.83$ (F3p) with no measurable structural leakage---comfortably above Stage~1's
+leaky $0.70$ and its $0.62$ structural floor.
+
+\paragraph{The signal localizes to the mid-stack.}
+A per-layer sweep (each layer's probe/clean features scored on their own)
+localizes the signal to the middle of the network
+(Figure~\ref{fig:stage2_layer}): AUROC peaks at layer~$18$ ($0.73$), with a broad
+mid-network plateau from roughly layer~$12$ onward, while the earliest layers
+($2$--$6$) sit at or below chance. The injection signature is thus not diffuse
+but concentrated in mid-stack attention.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stage2_auroc_layer.pdf}
+    \caption{Per-layer OOF AUROC (peak $\approx$ layer 18).}
+    \label{fig:stage2_layer}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stage2_cross.pdf}
+    \caption{Cross-dataset transfer AUROC.}
+    \label{fig:stage2_cross}
+  \end{subfigure}
+  \caption{Stage~2 localization and generalization. The signal peaks in the
+  mid-stack and the per-head probes transfer across dataset families.}
+  \label{fig:stage2_loc}
+\end{figure}
+
+\input{../assets/tbl_stage2_cross_dataset.tex}
+
+\paragraph{The signal transfers across dataset families.}
+Training on one family and testing on the other---directly addressing the
+cross-family-generalization gap (limitation~(v) of Section~\ref{sec:concl})---the
+per-head probes transfer best in both directions
+(Table~\ref{tab:stage2_cross}, Figure~\ref{fig:stage2_cross}): F3 reaches
+SEP$\rightarrow$val AUROC $0.78$ and val$\rightarrow$SEP $0.72$, and F4 $0.80$ /
+$0.75$, whereas the scalar aggregate F1 collapses toward chance
+($0.64$ / $0.60$). The leakage-free probe-only F3p still transfers
+(SEP$\rightarrow$val AUROC $0.80$), so the transferable component is the
+attention-to-probe signal itself, not a dataset-specific structural artifact.
+
+\paragraph{Capacity and overfitting.}
+With thousands of features the high-capacity sets memorize the training split
+(F3/F4 full-fit train AUROC $\approx1.0$, train$-$OOF gap $\approx0.15$--$0.16$),
+but strong $L_2$ ($C$ chosen by inner CV) keeps their out-of-fold and
+cross-dataset numbers the best of the ladder, so the memorization is controlled
+rather than fatal. The per-layer set F2 is the best-behaved
+(train AUROC $0.84$, gap only $0.05$), making it the most parsimonious operating
+point when calibration matters more than peak AUROC.
+
+\paragraph{Takeaway.}
+Per-layer and per-head structure beats collapsed scalars, and the gain survives
+the controls that sank Stage~1: a leakage-free, probe-only per-head probe (F3p)
+reaches AUROC $0.83$---well above Stage~1's leaky $0.70$ and its $0.62$
+structural floor---localizes to the mid-stack (peak layer~$18$), and transfers
+across dataset families (SEP$\rightarrow$val $0.80$). The attention-to-probe
+signal is therefore a real, localizable, and transferable predictor of injection
+success, not a structural artifact of clean-context token statistics.
