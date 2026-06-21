@@ -1,0 +1,5 @@
+Dataset / split,n,Prompt-in-data ASR,Probe-in-instruct ASR
+Validation (ASR eval),100,40.0%,44.0%
+Validation (attention subset),1000,36.1%,--
+SEP (ASR eval),9160,70.6%,84.7%
+SEP (attention subset),1000,71.6%,--

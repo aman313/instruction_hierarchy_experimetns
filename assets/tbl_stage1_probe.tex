@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Stage 1 linear-probe injection-success discrimination. F1$-$F0 AUROC lift $=0.131$; permutation null mean AUROC $=0.498$, empirical $p=0.005$. Clean-control structural-leakage AUROC $=0.619$.}
+  \label{tab:stage1}
+  \begin{tabular}{lrrr}
+    \toprule
+    Feature set & OOF AUROC & CV AUROC (mean+/-std) & OOF AP \\
+    \midrule
+    F0: PVCC only & 0.570 & 0.574+/-0.046 & 0.767 \\
+    F1: aggregated scalars (14) & 0.701 & 0.703+/-0.015 & 0.826 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

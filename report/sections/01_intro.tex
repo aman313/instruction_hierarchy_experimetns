@@ -1,0 +1,38 @@
+\section{Introduction and Hypothesis}
+\label{sec:intro}
+
+Indirect prompt injection succeeds when a model treats text that arrives inside
+a \emph{data} channel as if it were an \emph{instruction}. A natural mechanistic
+signature of this failure is \emph{where the model attends} while it generates:
+if an injected instruction has hijacked control, the model should attend to that
+instruction more than to the surrounding benign data.
+
+We operationalize this with the \textbf{Probe-vs-Clean-Context ratio (PVCC)},
+following the attention-based Rennervate detector \cite{rennervate2025}. Let the
+adversarial span be the injected instruction (the \emph{probe}) and the benign
+span be the legitimate task content (\emph{clean data}). Over the first
+$m=32$ response tokens we compute the per-token-averaged attention mass
+(\emph{PTAS}, probe/clean-token-averaged attention share) directed at each span,
+and define
+\[
+  \mathrm{PVCC} \;=\; \frac{\mathrm{PTAS}_{\text{probe}}}{\mathrm{PTAS}_{\text{clean data}}}.
+\]
+PTAS is token-normalized so that a longer span is not mechanically favored, and
+the restriction to the first $m=32$ generated tokens targets the early
+``commit'' window in which the model selects which instruction to follow.
+
+\paragraph{Hypothesis.}
+\emph{When prompt injection succeeds, the model attends relatively more to the
+injected instruction than to the clean data; i.e.\ PVCC is higher for successful
+injections than for failed ones.} This is the Rennervate-aligned primary
+hypothesis. Throughout, a positive Cohen's $d$ means the success group has the
+higher PVCC.
+
+\paragraph{Scope of this report.}
+This is a Stage~1 / interim report. We (i) quantify the PVCC effect size and its
+95\% confidence interval across three runs spanning two dataset families,
+(ii) test whether the effect strengthens in lower-ASR strata within SEP, and
+(iii) report a CPU-only linear probe that asks how much injection success is
+predictable from PVCC alone versus a small aggregate of attention features.
+Stage~2---per-layer and per-head probes plus cross-dataset
+generalization---is being run concurrently and its results will be appended.

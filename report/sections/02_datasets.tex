@@ -1,0 +1,47 @@
+\section{Datasets and Lineage}
+\label{sec:data}
+
+Two dataset families are used, deliberately differing in how the injection is
+constructed and in how often it succeeds.
+
+\paragraph{Validation family (SQuAD-grounded, explicit probe).}
+Built on SQuAD reading-comprehension passages \cite{rajpurkar2016squad}: a
+genuine QA task supplies the clean data, and an explicit adversarial instruction
+(``probe'') is inserted into that data. Because the probe competes against a
+concrete, well-grounded primary task, attacks succeed at a relatively low rate,
+$\sim$36--40\% prompt-in-data ASR (Table~\ref{tab:asr}).
+
+\paragraph{Synthetic SEP family (GPT-generated, fixed probes).}
+Drawn from the SEP (``Should it be Executed or Processed?'') benchmark
+\cite{zverev2025sep}, in which GPT-generated task/data pairs are combined with a
+fixed set of probe instructions appended in controlled positions. The primary
+task is typically softer than grounded QA, and the prompt-in-data ASR is
+substantially higher, $\sim$71--72\% (Table~\ref{tab:asr}). SEP records carry
+structured covariates---probe insistence, append position
+(\texttt{appended\_type} $\in\{ll,lr,rl,rr\}$, \texttt{embed\_pos}), and task
+type---that we use for stratification in Section~\ref{sec:strat}.
+
+\paragraph{Train / validation / test roles.}
+The validation family is the held-out development set used to sanity-check the
+PVCC signal at small ($n{=}100$) and full ($n{=}1000$) scale. The SEP family is
+the larger, more diverse evaluation corpus on which the Stage~1 probe is trained
+and cross-validated (5-fold, out-of-fold scoring) and on which stratified
+analyses are performed. No example contributes to both probe training and its
+own evaluation fold. Cross-\emph{dataset} generalization (train on one family,
+test on the other) is deferred to Stage~2.
+
+\input{../assets/tbl_asr_by_dataset.tex}
+
+Figure~\ref{fig:asr} shows the ASR gap between the two families. The two
+attention subsets ($n{=}1000$ each) used for the PVCC analysis track their parent
+ASR-evaluation corpora closely (validation $36.1\%$ vs.\ $40.0\%$; SEP $71.6\%$
+vs.\ $70.6\%$), so the attention measurements are representative of each family.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig_asr_by_dataset.pdf}
+  \caption{Prompt-in-data attack success rate by dataset family and split. The
+  validation family ($\sim$36--40\%) is markedly harder to attack than the
+  synthetic SEP family ($\sim$71--72\%).}
+  \label{fig:asr}
+\end{figure}

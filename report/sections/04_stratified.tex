@@ -1,0 +1,50 @@
+\section{Stratified d-vs-ASR Within SEP}
+\label{sec:strat}
+
+The cross-dataset pattern in Section~\ref{sec:pvcc} suggests a tempting
+explanation: perhaps PVCC discriminates better precisely when attacks are
+\emph{hard}, so the small SEP effect is just a consequence of SEP's high ASR. If
+so, we would expect lower-ASR strata \emph{within} SEP to show larger $d$. We
+test this directly across 11 SEP strata defined by insistence, append type
+(\texttt{appended\_type}), embed position, and task type.
+
+\input{../assets/tbl_stratum_d.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stratum_d_forest.pdf}
+    \caption{Per-stratum $d$ (95\% CI), sorted by effect size.}
+    \label{fig:stratum-forest}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_d_vs_asr.pdf}
+    \caption{Stratum $d$ vs.\ stratum ASR.}
+    \label{fig:dva}
+  \end{subfigure}
+  \caption{Within-SEP relationship between PVCC effect size and stratum ASR.
+  The hypothesised ``lower ASR $\Rightarrow$ larger $d$'' trend is absent; if
+  anything the weighted fit slopes slightly \emph{upward}.}
+  \label{fig:strat}
+\end{figure}
+
+\paragraph{The within-dataset hypothesis is not supported.}
+Across the 11 strata, $d$ is \emph{not} negatively associated with ASR. The
+Pearson correlation between stratum $d$ and stratum ASR is $r=+0.28$
+($p=0.41$; Spearman $\rho=+0.31$, $p=0.36$), i.e.\ statistically
+indistinguishable from zero and, if anything, in the \emph{opposite} direction to
+the hypothesis (Figure~\ref{fig:dva}). The lowest-$d$ strata
+(\texttt{appended\_type}=\texttt{lr}, Information Processing/Retrieval,
+\texttt{embed\_pos}=\texttt{r}) are mid-ASR, not high-ASR, strata. So the small
+overall SEP effect is a property of the SEP \emph{distribution}, not a mechanical
+artifact of its high success rate.
+
+\paragraph{Insistence is the one consistent axis.}
+The clearest structured contrast is probe insistence: non-insistent probes yield
+a larger PVCC effect ($d=0.43$, CI $[0.25,0.62]$ at ASR $62\%$) than insistent
+probes ($d=0.24$, CI $[0.02,0.46]$ at ASR $81\%$). Insistent probes both succeed
+more often and leave a weaker relative-attention footprint---plausibly because an
+insistent instruction can be followed without the model needing to concentrate
+attention on it. Insistence is also the dimension that most consistently moves
+the secondary metrics, making it the most promising covariate to carry into
+Stage~2.

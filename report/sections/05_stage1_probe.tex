@@ -1,0 +1,62 @@
+\section{Stage 1: Linear Probe on Aggregated Attention Features}
+\label{sec:stage1}
+
+If PVCC captures the mechanism, a linear classifier on PVCC alone should predict
+injection success. Stage~1 tests this CPU-only on the SEP-1000 attention records
+using $L_2$-regularized logistic regression (numpy/scipy L-BFGS backend, $C$
+chosen by 5-fold CV, out-of-fold scoring, $200$-permutation null). We compare two
+feature sets: \textbf{F0} = PVCC only, and \textbf{F1} = the 14 aggregated scalar
+attention features (PVCC, PTAS probe/clean, MPTA, probe-attention share,
+cumulative attention masses, token counts, generation length, pooling steps).
+
+\input{../assets/tbl_stage1_probe.tex}
+
+\paragraph{PVCC alone is weak; the aggregate is moderate.}
+PVCC alone reaches only AUROC $0.57$ (out-of-fold), barely above chance, whereas
+the 14-feature aggregate reaches AUROC $0.70$---an absolute lift of $+0.13$
+(Table~\ref{tab:stage1}, Figure~\ref{fig:roc}). The F1 result is well above its
+permutation null (null mean AUROC $0.50$, empirical $p=0.005$), so the aggregate
+signal is real and not an artifact of cross-validation leakage.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stage1_roc.pdf}
+    \caption{ROC: F0 (PVCC) vs.\ F1 (aggregate).}
+    \label{fig:roc}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_stage1_coeffs.pdf}
+    \caption{Standardized F1 coefficients.}
+    \label{fig:coef}
+  \end{subfigure}
+  \caption{Stage~1 linear-probe diagnostics for injection-success prediction.}
+  \label{fig:stage1}
+\end{figure}
+
+\paragraph{What the probe actually uses.}
+The standardized F1 coefficients (Table~\ref{tab:coeffs},
+Figure~\ref{fig:coef}) reveal that PVCC contributes almost nothing once other
+features are present (coefficient $\approx-0.03$). The dominant predictors are the
+number of probe tokens (\texttt{n\_probe\_tokens}, $+0.91$), the per-probe-token
+attention share (\texttt{ptas\_probe}, $+0.80$), the cumulative probe attention
+(\texttt{cum\_attn\_probe}, $-0.62$), and the probe's share of low-layer
+attention (\texttt{attn\_probe\_fraction\_of\_low}, $+0.50$). In other words, the
+predictive content lives in absolute probe-attention and probe-size features, not
+in the PVCC \emph{ratio} per se.
+
+\paragraph{Stratified AUROC tracks difficulty.}
+Discrimination is worse exactly where attacks are easiest
+(Table~\ref{tab:stratauroc}): the insistent subgroup (ASR $81\%$) has AUROC
+$0.59$ versus $0.72$ for non-insistent (ASR $62\%$), mirroring the
+effect-size pattern of Section~\ref{sec:strat}.
+
+\paragraph{Structural leakage control.}
+A sanity control applies the F1 probe to the matched \emph{clean} records, on
+which all probe-specific features are identically zero, and scores against the
+matched injection label. This control still attains AUROC $0.62$, meaning a
+substantial portion of F1's apparent skill is probe-\emph{agnostic} structural
+leakage (clean/data token counts, generation length, low/high attention mass)
+rather than the probe-attention signal itself. The genuinely
+injection-specific lift of F1 over this structural floor is therefore modest
+($\approx0.70$ vs.\ $0.62$), a caveat we carry into Stage~2.

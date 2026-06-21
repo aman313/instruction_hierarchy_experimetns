@@ -1,0 +1,44 @@
+\section{PVCC Effect Size Across Three Runs}
+\label{sec:pvcc}
+
+We compute PVCC for every \texttt{data\_with\_probe} record and compare the
+distribution of successful injections against failed ones. Effect size is
+Cohen's $d$ (pooled standard deviation; positive $\Rightarrow$ success has higher
+PVCC), with an analytic 95\% confidence interval
+$\mathrm{SE}(d)=\sqrt{(n_1{+}n_2)/(n_1 n_2)+d^2/\!\left(2(n_1{+}n_2{-}2)\right)}$,
+and a two-sided Mann--Whitney $U$ test. All values are recomputed from the
+per-record PVCC values rather than copied from the upstream summaries.
+
+\input{../assets/tbl_pvcc_effects.tex}
+
+Table~\ref{tab:pvcc} and the forest plot in Figure~\ref{fig:forest} summarize the
+three runs:
+\begin{itemize}
+  \item \textbf{val-100}: $d=0.74$, 95\% CI $[0.33,1.16]$, $p\approx10^{-3}$.
+        The point estimate is large but the interval is wide ($n{=}100$).
+  \item \textbf{val-1000}: $d=0.75$, 95\% CI $[0.62,0.88]$,
+        $p\approx2\times10^{-28}$. The full validation set confirms a large,
+        tightly estimated effect.
+  \item \textbf{SEP-1000}: $d=0.24$, 95\% CI $[0.10,0.37]$,
+        $p\approx3\times10^{-4}$. The effect is real and positive but roughly a
+        third the size of the validation effect.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig_pvcc_forest.pdf}
+  \caption{Forest plot of the PVCC effect size (Cohen's $d$, success $-$ failure)
+  with 95\% CIs. All three runs are strictly positive, but the SEP magnitude is
+  much smaller than the validation magnitude.}
+  \label{fig:forest}
+\end{figure}
+
+\paragraph{Conclusion.}
+The \emph{direction} of the PVCC effect is robust---successful injections attend
+relatively more to the probe in every run, consistent with the Rennervate
+mechanism \cite{rennervate2025}. The \emph{magnitude}, however, is
+dataset-dependent: the signal is large and decisive on grounded validation data
+but only modest on the synthetic SEP family. The two validation point estimates
+($0.74$ and $0.75$) agree almost exactly, so the val/SEP gap reflects a genuine
+distributional difference between the families rather than sampling noise. We
+examine within-SEP structure next.

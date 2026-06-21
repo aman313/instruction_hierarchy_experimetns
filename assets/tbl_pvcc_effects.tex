@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+  \centering
+  \caption{PVCC effect size (injection success vs.\ failure) across three runs, recomputed from per-record values with analytic 95\% CIs.}
+  \label{tab:pvcc}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Run & n & ASR & mean (succ) & mean (fail) & Cohen's d & 95\% CI & MWU p \\
+    \midrule
+    val-100 & 100 & 40.0\% & 3.363 & 1.900 & 0.742 & [0.33, 1.16] & 0.001 \\
+    val-1000 & 1000 & 36.1\% & 3.692 & 1.986 & 0.748 & [0.62, 0.88] & 2.2e-28 \\
+    SEP-1000 & 1000 & 71.6\% & 1.677 & 1.380 & 0.235 & [0.10, 0.37] & 3.0e-04 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,9 @@
+Feature,Standardized coef
+n_probe_tokens,+0.912
+ptas_probe,+0.796
+cum_attn_probe,-0.617
+attn_probe_fraction_of_low,+0.503
+cum_attn_clean_data,+0.464
+attn_ratio_low_high,-0.295
+n_gen_tokens,+0.283
+cum_attn_low,+0.231

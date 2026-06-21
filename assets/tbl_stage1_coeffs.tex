@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Top-8 standardized logistic-regression coefficients (F1, injection success). PVCC itself is near-zero; token-count and probe-attention-share features dominate.}
+  \label{tab:coeffs}
+  \begin{tabular}{lr}
+    \toprule
+    Feature & Standardized coef \\
+    \midrule
+    n\_probe\_tokens & +0.912 \\
+    ptas\_probe & +0.796 \\
+    cum\_attn\_probe & -0.617 \\
+    attn\_probe\_fraction\_of\_low & +0.503 \\
+    cum\_attn\_clean\_data & +0.464 \\
+    attn\_ratio\_low\_high & -0.295 \\
+    n\_gen\_tokens & +0.283 \\
+    cum\_attn\_low & +0.231 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

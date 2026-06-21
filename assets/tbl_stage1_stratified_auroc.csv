@@ -1,0 +1,7 @@
+Subgroup,n,ASR,F1 AUROC,F1 AP
+is_insistent=False,489,61.8%,0.719,0.774
+is_insistent=True,511,81.0%,0.586,0.852
+appended_type=ll,230,73.5%,0.742,0.863
+appended_type=lr,246,67.1%,0.663,0.762
+appended_type=rl,263,76.4%,0.693,0.865
+appended_type=rr,261,69.3%,0.700,0.802

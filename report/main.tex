@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% Figures are kept both in a local report/figures copy and in the portable
+% assets/ directory. Search both so the document compiles from either source.
+\graphicspath{{figures/}{../assets/}}
+
+\title{Attention-Probe Detection of Prompt Injection in Qwen3-8B:\\
+       PVCC Effect Sizes Across Validation and SEP Data\\
+       \large (Stage 1 / interim report)}
+\author{Instruction-Hierarchy Experiments}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether an attention-based signal---the Probe-vs-Clean-Context ratio
+(PVCC), aligned with the Rennervate detector \cite{rennervate2025}---separates
+successful from failed prompt injections in Qwen3-8B \cite{qwen3}. PVCC is the
+token-normalized early-response attention paid to an injected instruction (the
+\emph{probe}) relative to the benign \emph{clean data}. Across three runs the
+direction of the effect is robust (success $>$ failure in every case) but its
+magnitude is strongly dataset-dependent: Cohen's $d\approx0.74$ on the
+SQuAD-grounded validation family (where attacks succeed $\sim$36--40\% of the
+time) versus $d\approx0.24$ on the synthetic SEP family \cite{zverev2025sep}
+(where attacks succeed $\sim$72\% of the time). Within SEP, the natural
+hypothesis ``lower ASR $\Rightarrow$ larger $d$'' is \emph{not} supported across
+11 strata (Pearson $r=+0.28$, $p=0.41$). A Stage~1 linear probe shows PVCC alone
+is weak (AUROC $0.57$) but a 14-feature aggregate reaches AUROC $0.70$
+(permutation $p=0.005$), driven largely by probe token-count and probe-attention
+share rather than PVCC itself. Stage~2 (per-layer/head probes and cross-dataset
+generalization) is in progress and will be appended.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+\input{sections/01_intro}
+\input{sections/02_datasets}
+\input{sections/03_pvcc_effect}
+\input{sections/04_stratified}
+\input{sections/05_stage1_probe}
+\input{sections/06_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

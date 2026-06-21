@@ -1,0 +1,46 @@
+\section{Conclusions and Limitations}
+\label{sec:concl}
+
+\paragraph{Findings.}
+\begin{enumerate}
+  \item The Rennervate-aligned PVCC signal is \emph{directionally robust}:
+        successful prompt injections in Qwen3-8B attend relatively more to the
+        injected probe than failures do, in every run
+        (Section~\ref{sec:pvcc}).
+  \item The \emph{magnitude is dataset-dependent}: large on SQuAD-grounded
+        validation data ($d\approx0.74$--$0.75$) but only modest on the synthetic
+        SEP family ($d\approx0.24$).
+  \item This gap is \emph{not} explained by SEP's higher ASR: within SEP, $d$ is
+        not negatively related to stratum ASR ($r=+0.28$, $p=0.41$). Probe
+        insistence is the one consistent axis, with non-insistent probes showing
+        the larger effect (Section~\ref{sec:strat}).
+  \item As a standalone classifier PVCC is weak (AUROC $0.57$); a 14-feature
+        aggregate reaches AUROC $0.70$ (permutation $p=0.005$), but driven by
+        probe size/attention-share features, not the PVCC ratio, and partly by
+        probe-agnostic structural leakage (clean-control AUROC $0.62$)
+        (Section~\ref{sec:stage1}).
+\end{enumerate}
+
+\paragraph{Limitations.}
+(i) All metrics are scalar aggregates over the first $m=32$ response tokens and
+over pooled attention; they discard per-layer and per-head structure where a
+sharper injection signature may live. (ii) The clean-control AUROC of $0.62$
+shows that some apparent probe skill is structural; effect sizes should be read
+against that floor. (iii) Effect sizes use the normal-approximation analytic CI
+for Cohen's $d$; bootstrap CIs (available in the upstream stratified report) are
+consistent but slightly wider in small strata. (iv) Success labels come from the
+automated SEP/validation ASR judges and inherit their noise. (v) Results are for
+a single model (Qwen3-8B) and two dataset families; cross-family generalization
+is untested here.
+
+\paragraph{Stage 2 (in progress).}
+A sibling effort is training per-layer and per-head probes and evaluating
+cross-dataset generalization (train on one family, test on the other). Those
+results---which directly target limitations (i) and (v)---will be appended to
+this report when complete.
+
+\paragraph{Reproducibility.}
+Every figure and table in this report is regenerated from the upstream result
+JSON / per-record files by \texttt{assets/generate\_assets.py}; recomputed
+effect sizes are also dumped to \texttt{assets/computed\_stats.json}. See
+\texttt{assets/README.md} for the full asset manifest.
