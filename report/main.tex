@@ -16,8 +16,9 @@
 \graphicspath{{figures/}{../assets/}}
 
 \title{Attention-Probe Detection of Prompt Injection in Qwen3-8B:\\
-       PVCC Effect Sizes Across Validation and SEP Data\\
-       \large (Stage 1 / interim report)}
+       PVCC Effect Sizes Across Validation and SEP Data,\\
+       and the Attention Mechanism of the Instruction Hierarchy\\
+       \large (Stage 1 / interim report, with IH extension)}
 \author{Instruction-Hierarchy Experiments}
 \date{\today}
 
@@ -39,18 +40,40 @@ hypothesis ``lower ASR $\Rightarrow$ larger $d$'' is \emph{not} supported across
 11 strata (Pearson $r=+0.28$, $p=0.41$). A Stage~1 linear probe shows PVCC alone
 is weak (AUROC $0.57$) but a 14-feature aggregate reaches AUROC $0.70$
 (permutation $p=0.005$), driven largely by probe token-count and probe-attention
-share rather than PVCC itself. Stage~2 (per-layer/head probes and cross-dataset
+share rather than PVCC itself. We then extend the study toward the
+\emph{instruction hierarchy} (IH) \cite{wallace2024ih}: on the identical SEP
+validation sample, an IH-trained hosted model (\texttt{gpt-4o-2024-08-06}) nearly
+halves injection success (prompt-in-data ASR $0.23$ vs.\ Qwen's $0.40$) while
+raising separation ($0.70$ vs.\ $0.50$)---a suggestive but confounded behavioral
+contrast (model family/scale/data differ, not just IH training). We frame the
+mechanistic hypothesis that IH training reduces data-channel attention, specify a
+falsifiable program of causal experiments (attention knockout/steering on the
+open Qwen3-8B; a matched IH-vs-base attention contrast; activation/attention
+patching) that is \emph{queued for GPU} rather than run here, and report that the
+SEP separation-training recipe plus matched open bases make that clean ablation
+cheaply reproducible. Stage~2 (per-layer/head probes and cross-dataset
 generalization) is in progress and will be appended.
 \end{abstract}
 
 \tableofcontents
 \bigskip
 
+\part*{Part I --- Stage 1: the PVCC attention signal}
+\addcontentsline{toc}{section}{Part I --- Stage 1: the PVCC attention signal}
 \input{sections/01_intro}
 \input{sections/02_datasets}
 \input{sections/03_pvcc_effect}
 \input{sections/04_stratified}
 \input{sections/05_stage1_probe}
+
+\part*{Part II --- The instruction-hierarchy mechanism}
+\addcontentsline{toc}{section}{Part II --- The instruction-hierarchy mechanism}
+\input{sections/07_ih_background}
+\input{sections/08_ih_mechanism}
+\input{sections/09_ih_measurements}
+\input{sections/10_ih_caveats}
+\input{sections/11_future_work}
+
 \input{sections/06_conclusion}
 
 \bibliographystyle{plain}

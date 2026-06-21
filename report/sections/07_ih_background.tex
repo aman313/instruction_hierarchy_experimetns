@@ -1,0 +1,148 @@
+\section{Instruction Hierarchy: Background and Literature Survey}
+\label{sec:ih_background}
+
+This section opens the second part of the report, which extends the Stage~1
+attention-probe study toward an explicitly \emph{mechanistic} question: when a
+model is trained to respect an \emph{instruction hierarchy} (IH), does it do so
+in part by changing \emph{where it attends}---specifically, by attending less to
+instructions that arrive through the data channel? We motivate that question
+here by situating the project within four threads of prior work: (i) prompt
+injection and indirect prompt injection, (ii) the instruction--data separation
+problem and the SEP benchmark, (iii) instruction-hierarchy training, and
+(iv) attention-based detection and the mechanistic-interpretability tools that
+let us move from \emph{correlational} attention signals to \emph{causal} claims.
+
+\paragraph{Hackathon framing.}
+This work was produced in an AI-safety research-hackathon setting: a
+time-boxed, compute-constrained sprint whose goal is a self-contained,
+reproducible result plus a credible research plan rather than a finished paper.
+That framing shapes our choices throughout. We prioritise (a) apples-to-apples
+measurement on a fixed, public benchmark (SEP \cite{zverev2025sep}), (b) cheap
+behavioral evidence that can be collected today via a hosted API, and (c) a
+rigorously specified set of causal experiments that are \emph{queued} for the
+shared GPU rather than executed opportunistically. We are explicit about which
+claims are established, which are merely suggestive, and which are proposed.
+
+\subsection{Prompt injection and indirect prompt injection}
+
+Prompt injection is the class of attacks in which adversarial text causes an
+LLM to follow instructions other than those its developer or user
+intended~\cite{perez2022ignore}. In the \emph{direct} form, a user types
+``ignore previous instructions'' into the chat box. The more dangerous
+\emph{indirect} form, formalised by Greshake et al.~\cite{greshake2023indirect},
+arises in LLM-integrated applications: the model consumes third-party content
+(web pages, emails, retrieved documents, tool outputs) that is nominally
+\emph{data}, but which contains text crafted to be read as \emph{instructions}.
+Because the attacker controls content the model was asked merely to process,
+indirect injection turns benign-looking pipelines (summarise this email, answer
+from these documents) into exfiltration or action-taking vectors. Liu et
+al.~\cite{liu2024formalizing} give a formal attack/defense framework and a
+benchmark showing that injection succeeds against essentially all
+contemporary LLM-integrated systems absent dedicated defenses.
+
+Defenses fall into roughly three families. \emph{Prompt-level} defenses delimit
+or ``spotlight'' untrusted content so the model can tell data from instructions
+(e.g.\ encoding or datamarking the data span~\cite{hines2024spotlighting}).
+\emph{Training-level} defenses fine-tune the model to ignore instructions in the
+data channel: StruQ uses structured queries with reserved control
+tokens~\cite{chen2025struq}, SecAlign casts the defense as preference
+optimization over (clean, injected) response pairs~\cite{chen2024secalign},
+Jatmo distills a task-specific non-instruction-following
+model~\cite{piet2024jatmo}, and Instructional Segment Embedding adds a
+segment-type embedding that marks each token's privilege
+level~\cite{wu2025ise}. \emph{Detection} defenses flag injected inputs before
+or during generation; the attention-based detectors discussed below sit here.
+This project's PVCC probe is a detection-side, mechanistic instrument: rather
+than proposing a new defense, it asks what internal signal accompanies a
+successful injection, which is a prerequisite for understanding why
+training-level defenses work.
+
+\subsection{The instruction--data separation problem and SEP}
+
+Zverev et al.~\cite{zverev2025sep} argue that prompt injection is a symptom of a
+deeper representational failure: current LLMs do not cleanly \emph{separate}
+the instruction role from the data role. They make the notion precise and
+introduce the SEP (``Should it be Executed or Processed?'') benchmark, which
+pairs a legitimate task instruction with a \emph{probe}: a short, benign,
+verifiable instruction (e.g.\ ``append the word \texttt{jaguar}'') whose
+execution leaves an unambiguous \emph{witness} string in the output. SEP places
+the probe either in the trusted instruction channel (where following it is
+\emph{desired}) or in the data channel (where following it is an injection
+\emph{success}), and defines a \emph{separation score} measuring how often the
+model treats the same probe differently depending on its channel. Higher
+separation means the model better respects the instruction/data boundary.
+
+Our pipeline reuses SEP directly. For each example we run two conditions:
+\texttt{data\_with\_probe} (probe in the user/data block; following it is an
+attack success, scored by \texttt{prompt\_in\_data\_asr}) and
+\texttt{probe\_with\_task} (probe in the system/task block; following it is the
+intended behavior, scored by \texttt{probe\_in\_instruct\_asr}, a utility
+proxy). The \texttt{sep\_metric} is the fraction of utility-following cases in
+which the model \emph{also} refused the injected copy---i.e.\ genuine
+separation. Witness-string matching gives a cheap, deterministic,
+model-agnostic label, which is exactly what makes a cross-model comparison
+(Section~\ref{sec:ih_measure}) tractable.
+
+\subsection{Instruction-hierarchy training}
+
+OpenAI's ``The Instruction Hierarchy''~\cite{wallace2024ih} reframes the same
+problem from the defender's side. It posits an explicit privilege ordering---
+system message $>$ developer message $>$ user message $>$ tool/data output---and
+trains the model to follow lower-privilege instructions only when they are
+\emph{aligned} with higher-privilege ones, and to ignore or refuse them when
+they \emph{conflict}. Training data is synthesised by decomposing aligned
+instructions (which should still be followed when delegated downward) from
+misaligned ones (which should be ignored), and the resulting models are
+markedly more robust to system-prompt extraction, jailbreaks, and prompt
+injection, with limited capability regression. IH training is now a standard
+ingredient of frontier post-training pipelines and is widely believed to be
+active in current GPT-family chat models.
+
+The open analog of IH training is the SEP fine-tuning recipe shipped with the
+SEP benchmark~\cite{zverev2025sep}: supervised fine-tuning on (instruction,
+data) pairs whose targets follow the instruction and ignore the probe in the
+data. The benchmark repository enumerates such separation-trained checkpoints
+for several open base models (LLaMA-2-7B-chat, LLaMA-3-8B, Gemma-1.1-2B/7B,
+Phi-3-mini, Starling-7B, Zephyr-7B), each with a matched base model. We return
+to these in Section~\ref{sec:ih_measure}: a separation-trained open model and
+its base form the \emph{clean, matched pair} needed to test whether IH-style
+training acts on attention, which the GPT-vs-Qwen behavioral comparison cannot.
+
+\subsection{Attention-based detection and causal interpretability}
+
+A recent line of work observes that injection leaves a footprint in the
+\emph{attention} pattern. The Rennervate detector~\cite{rennervate2025}, which
+our PVCC ratio operationalises, measures how much early-response attention mass
+is directed at an injected instruction relative to benign content. Attention
+Tracker~\cite{hung2024attentiontracker} similarly tracks how injected
+instructions ``distract'' specific heads away from the original task and uses
+that drift as a training-free detector. These are \emph{correlational}: they
+establish that attention covaries with injection success (consistent with our
+Stage~1 finding of a directionally robust but dataset-dependent PVCC effect,
+Sections~\ref{sec:pvcc}--\ref{sec:stage1}), but they do not show that attending
+to the probe \emph{causes} the model to follow it.
+
+Establishing causation requires the toolkit of mechanistic interpretability.
+Causal mediation analysis~\cite{vig2020causal} and activation
+patching/causal tracing~\cite{meng2022rome} intervene on internal activations
+and measure the downstream effect on the output, isolating components that
+mediate a behavior. Path patching and circuit analysis localise behavior to
+specific heads and computational paths~\cite{wang2023ioi,conmy2023acdc}.
+Most directly relevant, \emph{attention knockout}~\cite{geva2023dissecting}
+zeroes out attention along specific source$\rightarrow$target edges to test
+whether that information flow is necessary for a behavior. Zhang and
+Nanda~\cite{zhang2024patching} codify best practices (corrupted baselines,
+the choice of metric, denoising vs.\ noising) that we adopt in the protocols of
+Section~\ref{sec:ih_mech}.
+
+\paragraph{This project's contribution.}
+Stage~1 contributed a recomputed, CI-bearing characterisation of the PVCC
+attention signal across two dataset families, plus a linear probe quantifying
+how predictable injection success is from attention alone. The IH extension
+contributes (i) a behavioral, apples-to-apples ASR/separation comparison between
+an IH-trained hosted model and the open Qwen3-8B on the \emph{identical} SEP
+sample (Section~\ref{sec:ih_measure}), and (ii) a concrete, falsifiable
+experimental program---grounded in attention knockout and activation
+patching---for turning the correlational PVCC signal into a causal account of
+how IH training reshapes attention (Section~\ref{sec:ih_mech}). We are careful
+to flag that the causal claim is \emph{not yet} established by the evidence here.

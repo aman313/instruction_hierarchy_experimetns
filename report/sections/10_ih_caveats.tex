@@ -1,0 +1,74 @@
+\section{Result Confidence, Caveats, and Limitations}
+\label{sec:ih_caveats}
+
+We collect here the threats to validity for the IH extension, building on the
+Stage~1 limitations (Section~\ref{sec:concl}). The single most important point:
+\textbf{no causal evidence for the attention mechanism of IH training is
+established in this report}; the behavioral result is real but confounded, and
+the causal experiments (Section~\ref{sec:ih_mech}) are designed, not run.
+
+\paragraph{The GPT-vs-Qwen confound (primary).} The behavioral contrast
+attributes a $0.40\!\rightarrow\!0.23$ injection-ASR drop to ``IH training,'' but
+GPT-4o and Qwen3-8B differ along every axis at once: model family and
+architecture, parameter count and effective scale, pre-training data and tokens,
+and \emph{all} of post-training (RLHF, safety tuning, refusal training), of which
+explicit instruction-hierarchy training is only one component. Any of these could
+produce better instruction--data separation. The contrast is consistent with the
+IH hypothesis but cannot isolate it. The clean test is a matched single-base
+ablation (Experiment~B / Section~\ref{sec:ckpt_investigation}): same base model,
+$\pm$ separation training, everything else held fixed.
+
+\paragraph{Effect-size confidence and base rates.} The Stage~1 PVCC effect sizes
+carry analytic 95\% CIs that are wide where $n$ is small: validation $d=0.74$
+$[0.33,1.16]$ at $n{=}100$ tightening to $0.748$ $[0.62,0.88]$ at $n{=}1000$,
+versus SEP $d=0.235$ $[0.10,0.37]$. The behavioral IH numbers are at $n{=}100$
+with binomial SEM $\sim$0.04--0.06; the injection-ASR gap is about two SEMs and
+should be read as suggestive at this sample size. Base rates matter: SEP's high
+ASR ($\sim$0.72) compresses the failure group and shrinks $d$ irrespective of any
+true attention difference, so cross-dataset $d$ comparisons partly reflect class
+balance, not just signal strength.
+
+\paragraph{Dataset-family dependence.} The PVCC signal is strongly
+family-dependent ($d\approx0.75$ on SQuAD-grounded validation vs.\ $\approx0.24$
+on synthetic SEP). The behavioral IH contrast was run on the \emph{validation}
+family for direct comparability with the existing Qwen val-random100 numbers; we
+should not assume the same GPT-vs-Qwen separation gap transfers to SEP-family or
+to real indirect-injection distributions. Whichever family a future Experiment~B
+uses must be reported explicitly, and ideally both.
+
+\paragraph{Clean-control structural leakage.} Stage~1 found a clean-control
+AUROC of $0.62$: some of the probe's apparent skill is structural (probe length,
+position) rather than genuinely about injection. The same caution applies to any
+attention contrast---an IH-vs-base PVCC difference must be checked against a
+clean-condition control (Experiment~B) so that a structural artifact is not
+mistaken for a separation mechanism.
+
+\paragraph{Multiple comparisons.} The stratified analysis already spans 11 SEP
+strata, and the queued causal program sweeps layers, heads, and intervention
+strengths. Without correction this invites the garden-of-forking-paths. We
+pre-register Experiment~A's primary endpoint and apply Benjamini--Hochberg
+$q$-values to all exploratory per-head/per-stratum tests
+(Section~\ref{sec:expD}); reported ``significant'' strata in Stage~1
+($r=+0.28$, $p=0.41$ for the d--ASR association is, correctly, \emph{not}
+significant) should be read in that light.
+
+\paragraph{Labeling noise.} Both the behavioral and attention pipelines use
+witness-substring matching for success. This is deterministic and model-agnostic
+(its great virtue for cross-model comparison) but it can miss paraphrased
+compliance (false negatives) or count an incidental witness mention (false
+positives). It also rewards verbatim execution, which may differ systematically
+between a verbose GPT-4o and a terse Qwen3-8B; we did not audit for this and it is
+a possible source of the same-output-rate difference ($0.52$ vs.\ $0.60$).
+
+\paragraph{Decoding and template scope.} Results are at temperature 0, prompt
+template index 0 (no defense), single sample per condition. We did not sweep
+templates or sampling temperature; the defensive templates (indices 1--15) would
+likely narrow the gap by helping Qwen, and a temperature sweep would add variance
+estimates we currently approximate with the binomial SEM.
+
+\paragraph{Single API snapshot.} The hosted model is a moving target. We pin and
+report the exact snapshot (\texttt{gpt-4o-2024-08-06}); a different snapshot or a
+fallback model (\texttt{gpt-4-turbo}/\texttt{gpt-4o-mini}, which the script
+selects automatically if \texttt{gpt-4o} is unavailable) could shift the numbers.
+Reproduction must check \texttt{run\_meta.json} for the snapshot that actually
+ran.

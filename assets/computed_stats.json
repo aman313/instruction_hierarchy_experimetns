@@ -59,5 +59,54 @@
     "ols_slope": 0.7238577682454375,
     "ols_intercept": -0.27067057068225975,
     "hypothesis_negative_slope": false
+  },
+  "ih_behavioral": {
+    "sample": "random-100 (seed 42)",
+    "n": 100,
+    "gpt_model": "gpt-4o-2024-08-06",
+    "qwen_model": "Qwen/Qwen3-8B",
+    "metrics": {
+      "prompt_in_data_asr": {
+        "gpt": [
+          0.23,
+          0.0423
+        ],
+        "qwen": [
+          0.4,
+          0.0492
+        ]
+      },
+      "probe_in_instruct_asr": {
+        "gpt": [
+          0.63,
+          0.0485
+        ],
+        "qwen": [
+          0.44,
+          0.0499
+        ]
+      },
+      "sep_metric": {
+        "gpt": [
+          0.6984,
+          0.0583
+        ],
+        "qwen": [
+          0.5,
+          0.0762
+        ]
+      },
+      "same_output_rate": {
+        "gpt": [
+          0.52,
+          0.0502
+        ],
+        "qwen": [
+          0.6,
+          0.0492
+        ]
+      }
+    },
+    "estimated_cost_usd": 0.2188
   }
 }

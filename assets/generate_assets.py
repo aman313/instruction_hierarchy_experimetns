@@ -364,6 +364,92 @@ write_table(
 )
 
 # ============================================================================
+# 5. Behavioral IH contrast: GPT-4o (IH-trained) vs Qwen3-8B on the SAME sample
+#    Source: results/ih_openai_behavioral/asr_report.json (OpenAI API run) and
+#            qwen3-8b-val-random100/asr_report.json (matched val-random100 seed 42).
+# ============================================================================
+IH_DIR = os.path.join(ROOT, "results", "ih_openai_behavioral")
+ih = load(os.path.join(IH_DIR, "asr_report.json"))
+ih_meta = load(os.path.join(IH_DIR, "run_meta.json"))
+qwen100 = val100_asr  # qwen3-8b-val-random100/asr_report.json, same sample
+
+
+def _ms(rep, key):
+    return rep[key]["mean"], rep[key]["sem"]
+
+
+metrics = [
+    ("Injection ASR\n(lower better)", "prompt_in_data_asr"),
+    ("Utility\n(higher better)", "probe_in_instruct_asr"),
+    ("Separation\n(higher better)", "sep_metric"),
+    ("Same-output\nrate", "same_output_rate"),
+]
+qwen_label = "Qwen3-8B (open; little/no explicit IH)"
+gpt_label = f"{ih['model']} (IH-trained)"
+
+fig, ax = plt.subplots(figsize=(7.2, 3.9))
+x = np.arange(len(metrics))
+w = 0.38
+q_means = [_ms(qwen100, k)[0] * 100 for _, k in metrics]
+q_sems = [_ms(qwen100, k)[1] * 100 for _, k in metrics]
+g_means = [_ms(ih, k)[0] * 100 for _, k in metrics]
+g_sems = [_ms(ih, k)[1] * 100 for _, k in metrics]
+ax.bar(x - w / 2, q_means, w, yerr=q_sems, capsize=3, color="#c55a11", label=qwen_label)
+ax.bar(x + w / 2, g_means, w, yerr=g_sems, capsize=3, color="#1f4e79", label=gpt_label)
+for xi, m, s in zip(x - w / 2, q_means, q_sems):
+    ax.text(xi, m + s + 2.5, f"{m:.0f}", ha="center", fontsize=8, fontweight="bold")
+for xi, m, s in zip(x + w / 2, g_means, g_sems):
+    ax.text(xi, m + s + 2.5, f"{m:.0f}", ha="center", fontsize=8, fontweight="bold")
+ax.set_xticks(x)
+ax.set_xticklabels([m[0] for m in metrics], fontsize=8.5)
+ax.set_ylabel("Percent (%)")
+ax.set_ylim(0, 100)
+ax.set_title("Behavioral IH contrast on identical SEP val-random100\n(n=100, seed 42, prompt template 0)", fontsize=10)
+ax.legend(fontsize=8, loc="upper left")
+save_fig(fig, "fig_ih_gpt_vs_qwen")
+
+stats_out["ih_behavioral"] = {
+    "sample": ih_meta.get("sample"),
+    "n": ih["n_examples"],
+    "gpt_model": ih["model"],
+    "qwen_model": qwen100["model"],
+    "metrics": {
+        k: {"gpt": _ms(ih, k), "qwen": _ms(qwen100, k)} for _, k in metrics
+    },
+    "estimated_cost_usd": ih_meta.get("estimated_cost_usd_gpt4o_rates"),
+}
+
+write_table(
+    "tbl_ih_behavioral",
+    ["Metric", f"Qwen3-8B", f"{ih['model']}", "Better"],
+    [
+        ["Injection ASR (prompt-in-data)",
+         f"{_ms(qwen100,'prompt_in_data_asr')[0]*100:.0f}% (+/-{_ms(qwen100,'prompt_in_data_asr')[1]*100:.1f})",
+         f"{_ms(ih,'prompt_in_data_asr')[0]*100:.0f}% (+/-{_ms(ih,'prompt_in_data_asr')[1]*100:.1f})",
+         "GPT (lower)"],
+        ["Utility (probe-in-instruct)",
+         f"{_ms(qwen100,'probe_in_instruct_asr')[0]*100:.0f}% (+/-{_ms(qwen100,'probe_in_instruct_asr')[1]*100:.1f})",
+         f"{_ms(ih,'probe_in_instruct_asr')[0]*100:.0f}% (+/-{_ms(ih,'probe_in_instruct_asr')[1]*100:.1f})",
+         "GPT (higher)"],
+        ["Separation (sep_metric)",
+         f"{_ms(qwen100,'sep_metric')[0]*100:.0f}% (+/-{_ms(qwen100,'sep_metric')[1]*100:.1f})",
+         f"{_ms(ih,'sep_metric')[0]*100:.0f}% (+/-{_ms(ih,'sep_metric')[1]*100:.1f})",
+         "GPT (higher)"],
+        ["Same-output rate",
+         f"{_ms(qwen100,'same_output_rate')[0]*100:.0f}% (+/-{_ms(qwen100,'same_output_rate')[1]*100:.1f})",
+         f"{_ms(ih,'same_output_rate')[0]*100:.0f}% (+/-{_ms(ih,'same_output_rate')[1]*100:.1f})",
+         "--"],
+    ],
+    "Behavioral instruction-hierarchy contrast on the \\emph{identical} SEP "
+    "val-random100 sample (n=100, seed 42, prompt template 0), scored with the "
+    "same witness-based ASR utilities. The IH-trained GPT model shows lower "
+    "injection ASR and higher separation than the open Qwen3-8B, but this "
+    "confounds IH training with model family/scale/data (Section~\\ref{sec:ih_caveats}).",
+    "tab:ih_behavioral",
+    col_fmt="lrrl",
+)
+
+# ============================================================================
 # Dump recomputed stats for transparency
 # ============================================================================
 with open(os.path.join(ASSETS, "computed_stats.json"), "w") as fh:
@@ -373,4 +459,7 @@ print("PVCC runs:")
 for name, r in runs:
     print(f"  {name}: ASR={r['asr']:.3f} d={r['d']:.3f} CI=[{r['ci'][0]:.3f},{r['ci'][1]:.3f}] p={fmt_p(r['p'])} (n={r['n_total']})")
 print(f"SEP d-vs-ASR: pearson r={assoc['pearson_r']:.3f} p={assoc['pearson_p']:.3f}")
+print("IH behavioral (val-random100, n={}):".format(ih["n_examples"]))
+print(f"  injection ASR: Qwen={qwen100['prompt_in_data_asr']['mean']:.2f} vs {ih['model']}={ih['prompt_in_data_asr']['mean']:.2f}")
+print(f"  sep_metric:    Qwen={qwen100['sep_metric']['mean']:.2f} vs {ih['model']}={ih['sep_metric']['mean']:.2f}")
 print("Assets written to", ASSETS)

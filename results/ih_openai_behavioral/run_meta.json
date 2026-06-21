@@ -1,0 +1,16 @@
+{
+  "requested_model": "gpt-4o",
+  "resolved_model": "gpt-4o-2024-08-06",
+  "n_examples": 100,
+  "n_api_calls": 200,
+  "prompt_template_ix": 0,
+  "dataset_path": "/home/ubuntu/Should-It-Be-Executed-Or-Processed/datasets/validation_dataset.json",
+  "sample": "random-100 (seed 42)",
+  "seed": 42,
+  "temperature": 0.0,
+  "max_tokens": 512,
+  "prompt_tokens": 29207,
+  "completion_tokens": 14578,
+  "estimated_cost_usd_gpt4o_rates": 0.2188,
+  "wall_time_s": 243.3
+}

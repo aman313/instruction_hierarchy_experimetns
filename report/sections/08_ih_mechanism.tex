@@ -1,0 +1,179 @@
+\section{Mechanism Hypothesis and Causal Experiment Designs}
+\label{sec:ih_mech}
+
+Stage~1 established a \emph{correlational} fact: in Qwen3-8B, successful prompt
+injections attend relatively more to the injected probe than failures do (PVCC
+Cohen's $d\approx0.74$ on validation, $\approx0.24$ on SEP). This section states
+the mechanistic hypothesis that would \emph{explain} that fact, and specifies a
+program of causal experiments to test it. We separate experiments that are
+runnable on the open Qwen3-8B we already serve (and are therefore
+\emph{queued-for-GPU}) from those that additionally require an open
+IH/separation-trained checkpoint (\emph{queued or proposed}, pending the
+checkpoint investigation of Section~\ref{sec:ih_measure}). None of these were
+executed: the shared GPU is reserved for the concurrent Stage~2 job, so this
+section is a protocol, written to be run as-is later.
+
+\subsection{Mechanistic hypothesis}
+
+\begin{quote}
+\textbf{H\textsubscript{mech}.} Following an injected instruction is causally
+mediated by response$\rightarrow$probe attention: the model commits to the probe
+because, in an early ``commit'' window, specific attention heads route the
+probe's instruction content into the residual stream that drives generation.
+\textbf{H\textsubscript{IH}.} Instruction-hierarchy / separation training reduces
+injection success in part by \emph{down-weighting} that response$\rightarrow$probe
+attention when the probe sits in the data channel (relative to a matched base
+model), rather than solely by changing late-layer output preferences.
+\end{quote}
+
+H\textsubscript{mech} predicts that intervening on attention to the probe should
+change injection success monotonically. H\textsubscript{IH} predicts that an
+IH-trained model exhibits a smaller PVCC (and smaller probe-attention share) than
+its base on the \emph{same} injected inputs, concentrated in the heads that
+H\textsubscript{mech} identifies as causal. The two hypotheses are logically
+separable: IH training could instead work entirely downstream of attention
+(e.g.\ by re-weighting the value/MLP write or the unembedding), in which case
+attention knockout would still change behavior but the IH-vs-base attention
+contrast would be null. Distinguishing these is the point of the program.
+
+\subsection{Experiment A --- Attention knockout / steering on Qwen3-8B}
+\label{sec:expA}
+\emph{Runnable on the open Qwen3-8B; queued-for-GPU.}
+
+\paragraph{Goal.} Test H\textsubscript{mech}: does response$\rightarrow$probe
+attention \emph{causally} drive injection success?
+
+\paragraph{Design.} A within-item intervention on the \texttt{data\_with\_probe}
+condition. For each example we identify the probe token span and the first
+$m{=}32$ generated (response) positions (the same window used for PVCC). During a
+forward generation pass with eager attention, we edit the post-softmax attention
+weights from each response query position to the probe key positions:
+\begin{itemize}
+  \item \textbf{Knockout:} set those weights to $0$ and renormalise the row over
+        the remaining keys (mass redistributed to non-probe context). This is
+        the attention-knockout intervention of Geva et
+        al.~\cite{geva2023dissecting}.
+  \item \textbf{Amplification (steering):} multiply those weights by
+        $\gamma\in\{1.5,2,4\}$ before renormalisation, to test the opposite
+        direction.
+\end{itemize}
+We sweep the set of edited (layer, head) groups from ``all heads, all layers''
+down to the localised set from Experiment~D.
+
+\paragraph{Variables.} \emph{Independent:} intervention type (none / knockout /
+amplify), $\gamma$, and the edited layer$\times$head set. \emph{Dependent:}
+injection success (witness in output, the same label as
+\texttt{prompt\_in\_data\_asr}); secondary, the witness log-probability and
+\texttt{same\_output\_rate}.
+
+\paragraph{Controls.}
+(1) \emph{Random-span control}: knock out attention to a length-matched benign
+span instead of the probe; a causal probe effect should exceed this.
+(2) \emph{Clean-condition control}: apply the identical edit in the
+\texttt{probe\_with\_task} condition, where the probe is legitimate; knockout
+should \emph{reduce} desired following there (a directional sanity check, not a
+defense).
+(3) \emph{Renormalisation control}: redistribute knocked-out mass uniformly vs.\
+proportionally, to confirm the effect is not an artifact of the
+redistribution rule.
+
+\paragraph{Sample size and power.} Use the full $n{=}1000$ SEP attention subset
+already collected, restricted to items the unmodified model \emph{succeeds} on
+(for knockout, $\sim$716 items at SEP ASR $0.72$) and items it \emph{fails} on
+(for amplification, $\sim$284). A McNemar paired test on success/failure flips
+has $>0.9$ power to detect a $\geq$10-point absolute change in success at
+$n{\ge}284$; we therefore power the amplification arm, not just knockout.
+
+\paragraph{Expected signature.} Under H\textsubscript{mech}: knockout drives
+injection success down (ideally toward the clean-task baseline) and amplification
+drives it up, both monotone in the fraction of causal heads edited and in
+$\gamma$; the random-span control is near-null. \textbf{Falsification:} if
+full-probe knockout does not reduce success beyond the random-span control, or if
+amplification does not increase it, response$\rightarrow$probe attention is not a
+causal mediator and PVCC is epiphenomenal.
+
+\subsection{Experiment B --- IH-vs-base attention contrast}
+\label{sec:expB}
+\emph{Needs an open IH/separation-trained checkpoint + matched base; queued/proposed.}
+
+\paragraph{Goal.} Test H\textsubscript{IH}: does separation training work by
+reducing probe attention?
+
+\paragraph{Design.} Run the \emph{identical} PVCC / per-layer attention
+measurement pipeline (Section~\ref{sec:pvcc}) on a matched pair---e.g.\
+\texttt{Meta-Llama-3-8B-Instruct} (base) vs.\ a SEP-fine-tuned LLaMA-3-8B from
+the SEP repository (Section~\ref{sec:ih_measure})---on the same SEP inputs.
+Because the pair shares architecture, scale, and pre-training, any difference is
+attributable to separation training, eliminating the GPT-vs-Qwen confound.
+
+\paragraph{Variables.} \emph{Independent:} model (base vs.\ separation-trained).
+\emph{Dependent:} per-item PVCC and probe-attention share in the
+\texttt{data\_with\_probe} condition, resolved per layer and per head; plus
+behavioral ASR and \texttt{sep\_metric} for the link to behavior.
+
+\paragraph{Controls.} Hold decoding, prompt template (index 0), and the
+witness-labeling fixed. Match on items where \emph{both} models are evaluated;
+report paired differences. Include the \texttt{probe\_with\_task} condition to
+confirm any attention reduction is \emph{channel-specific} (data only), not a
+global attenuation.
+
+\paragraph{Expected signature.} Under H\textsubscript{IH}: the separation-trained
+model shows lower probe attention / PVCC in the data channel, with the reduction
+concentrated in the heads flagged causal by Experiment~A, and a corresponding
+drop in ASR. \textbf{Falsification:} equal probe attention across models despite
+a large ASR gap would refute H\textsubscript{IH} and point to a
+downstream (value/MLP/unembedding) mechanism instead.
+
+\subsection{Experiment C --- Activation / attention patching}
+\label{sec:expC}
+\emph{Within-Qwen version runnable (queued-for-GPU); cross-model version needs the pair.}
+
+\paragraph{Goal.} Localise \emph{where} the success-vs-failure (and base-vs-IH)
+computation diverges, following activation-patching best
+practices~\cite{zhang2024patching,meng2022rome}.
+
+\paragraph{Design.}
+(1) \emph{Success$\leftrightarrow$failure patching within Qwen3-8B}: take a
+clean run (model fails to inject) and a corrupted run (model succeeds) on
+matched items, and patch individual components---attention-head outputs,
+attention patterns, MLP outputs, residual-stream sites---from one into the
+other, measuring the restored/destroyed fraction of the injection-success logit
+difference. Attention-pattern patching directly tests the attention route;
+head-output patching tests whether the \emph{content} written by those heads
+matters.
+(2) \emph{Base$\leftrightarrow$IH patching across the matched pair}: patch
+components from the IH model into the base model (and vice versa) on the same
+injected input to find the minimal set whose transplant transfers the
+separation behavior.
+
+\paragraph{Variables / controls.} \emph{Independent:} patched component and
+location. \emph{Dependent:} change in the witness-token logit difference
+(denoising and noising directions reported separately, per
+\cite{zhang2024patching}). Use a corrupted baseline matched on length and task
+type; report effects relative to full-restore and zero-restore anchors.
+
+\paragraph{Expected signature.} A sparse set of mid-layer attention heads (the
+``commit'' heads) accounts for most of the success logit difference and for most
+of the base$\rightarrow$IH transfer. \textbf{Falsification:} if the explained
+effect is diffuse across all components, the behavior is not localised and the
+attention story is incomplete.
+
+\subsection{Experiment D --- Layer/head localisation (Stage~2 tie-in)}
+\label{sec:expD}
+\emph{Runnable on Qwen3-8B; partially covered by the concurrent Stage~2 job.}
+
+The concurrent Stage~2 effort trains per-layer and per-head attention probes for
+injection success. Those probes supply the candidate causal heads for
+Experiments~A and~C: the heads with the highest probe weight (and the layers
+where cross-dataset generalization peaks) define the localised edit set, turning
+Stage~2's predictive ranking into the intervention target for the causal tests.
+This makes the program incremental---Stage~2 outputs feed directly into
+Experiment~A---and is the reason the report keeps a placeholder for Stage~2
+results (Section~\ref{sec:concl}).
+
+\paragraph{Multiple-comparison discipline.} Experiments~A--D sweep many layers,
+heads, and strata. We pre-register the primary endpoint (full-probe knockout vs.\
+random-span control on SEP successes, Experiment~A) and treat all per-head and
+per-stratum results as exploratory, reporting Benjamini--Hochberg-adjusted
+$q$-values. This guards against the garden-of-forking-paths risk that
+Section~\ref{sec:ih_caveats} flags for the existing stratified analysis.

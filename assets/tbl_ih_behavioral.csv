@@ -1,0 +1,5 @@
+Metric,Qwen3-8B,gpt-4o-2024-08-06,Better
+Injection ASR (prompt-in-data),40% (+/-4.9),23% (+/-4.2),GPT (lower)
+Utility (probe-in-instruct),44% (+/-5.0),63% (+/-4.9),GPT (higher)
+Separation (sep_metric),50% (+/-7.6),70% (+/-5.8),GPT (higher)
+Same-output rate,60% (+/-4.9),52% (+/-5.0),--

@@ -1,0 +1,48 @@
+\section{Future Work}
+\label{sec:future}
+
+The IH extension turns the Stage~1 correlational result into a research program.
+In rough priority order:
+
+\paragraph{1. Causal IH ablation on a single base model.} The decisive next step
+is the matched-pair experiment of Section~\ref{sec:ckpt_investigation}: take one
+open base (\texttt{Meta-Llama-3-8B-Instruct}, the closest scale-match to
+Qwen3-8B), produce its separation-trained counterpart with the SEP recipe, and
+run Experiments~B and~C. This removes the GPT-vs-Qwen confound and is the only
+design here capable of \emph{causally} attributing a change in injection success
+to IH/separation training---and of testing whether that change is mediated by
+reduced data-channel attention (H\textsubscript{IH}).
+
+\paragraph{2. Attention knockout/steering on Qwen3-8B.} Independently of any IH
+model, Experiment~A (Section~\ref{sec:expA}) can run today on the open Qwen3-8B
+once the GPU is free. It directly tests whether response$\rightarrow$probe
+attention causally drives injection, with a pre-registered primary endpoint and a
+random-span control. A positive result would upgrade PVCC from a detector to a
+mechanism; a null would falsify the attention story and redirect effort
+downstream (value/MLP/unembedding).
+
+\paragraph{3. Richer probes (Stage~2).} The concurrent Stage~2 effort---per-layer
+and per-head attention probes---both improves detection and supplies the causal
+target set for Experiments~A and~C (Section~\ref{sec:expD}). Beyond linear
+probes, sparse autoencoders or directional probes on the residual stream could
+localise an ``instruction-vs-data role'' feature whose suppression under IH
+training would be the cleanest possible mechanistic signature.
+
+\paragraph{4. Cross-model and cross-scale generalization.} Repeat the behavioral
+contrast across more models (other IH-trained hosted models; the seven SEP base
+families and their separation-trained variants) and scales, to map how
+separation behavior and probe attention co-vary with IH training, family, and
+size. This converts the single confounded data point into a controlled grid.
+
+\paragraph{5. Real indirect-injection settings.} SEP probes are short, benign,
+and witness-verifiable by construction; real indirect injection lives in
+retrieved documents, emails, web pages, and tool outputs, with longer and more
+adversarial payloads. Validating that the PVCC signal and any IH attention
+effect persist on realistic indirect-injection benchmarks (e.g.\ the
+Greshake-style integrated-application settings~\cite{greshake2023indirect}) is
+necessary before any of this informs a deployed defense.
+
+\paragraph{6. Template and decoding sweeps.} Extend the behavioral contrast
+across the defensive prompt templates (indices 1--15) and a temperature sweep, to
+separate intrinsic separation from prompt-induced separation and to attach proper
+variance estimates.

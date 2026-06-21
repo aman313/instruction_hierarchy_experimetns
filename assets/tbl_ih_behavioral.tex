@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Behavioral instruction-hierarchy contrast on the \emph{identical} SEP val-random100 sample (n=100, seed 42, prompt template 0), scored with the same witness-based ASR utilities. The IH-trained GPT model shows lower injection ASR and higher separation than the open Qwen3-8B, but this confounds IH training with model family/scale/data (Section~\ref{sec:ih_caveats}).}
+  \label{tab:ih_behavioral}
+  \begin{tabular}{lrrl}
+    \toprule
+    Metric & Qwen3-8B & gpt-4o-2024-08-06 & Better \\
+    \midrule
+    Injection ASR (prompt-in-data) & 40\% (+/-4.9) & 23\% (+/-4.2) & GPT (lower) \\
+    Utility (probe-in-instruct) & 44\% (+/-5.0) & 63\% (+/-4.9) & GPT (higher) \\
+    Separation (sep\_metric) & 50\% (+/-7.6) & 70\% (+/-5.8) & GPT (higher) \\
+    Same-output rate & 60\% (+/-4.9) & 52\% (+/-5.0) & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
