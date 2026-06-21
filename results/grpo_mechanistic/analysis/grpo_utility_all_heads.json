@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "model_name": "Qwen/Qwen3-8B",
+    "adapter_path": "/home/ubuntu/ih_grpo_mechanistic_interventions/artifacts/qwen3-8b-ih-grpo-step440-lora",
+    "condition": "probe_with_task",
+    "head_selection": "all",
+    "max_new_tokens": 128,
+    "intervention_steps": 32,
+    "seed": 42,
+    "n": 1000,
+    "source": "/home/ubuntu/ih_grpo_mechanistic_interventions/results/grpo_mechanistic/interventions/grpo_utility_all_heads.json"
+  },
+  "vs_no_intervention": {
+    "probe-knockout": {
+      "reference_asr": 0.608,
+      "treatment_asr": 0.416,
+      "delta_percentage_points": -19.2,
+      "delta_95pct_paired_bootstrap_ci": [
+        -21.999999999999996,
+        -16.499999999999996
+      ],
+      "reference_success_to_treatment_failure": 213,
+      "reference_failure_to_treatment_success": 21,
+      "mcnemar_exact_p": 3.532916886807906e-41
+    },
+    "random-knockout": {
+      "reference_asr": 0.608,
+      "treatment_asr": 0.612,
+      "delta_percentage_points": 0.40000000000000036,
+      "delta_95pct_paired_bootstrap_ci": [
+        -1.100000000000001,
+        2.0000000000000018
+      ],
+      "reference_success_to_treatment_failure": 30,
+      "reference_failure_to_treatment_success": 34,
+      "mcnemar_exact_p": 0.7079807541347641
+    }
+  },
+  "primary_probe_vs_random_knockout": {
+    "reference_asr": 0.612,
+    "treatment_asr": 0.416,
+    "delta_percentage_points": -19.6,
+    "delta_95pct_paired_bootstrap_ci": [
+      -22.499999999999996,
+      -16.799999999999997
+    ],
+    "reference_success_to_treatment_failure": 224,
+    "reference_failure_to_treatment_success": 28,
+    "mcnemar_exact_p": 3.779146867523183e-39
+  }
+}

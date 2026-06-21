@@ -16,5 +16,7 @@ htmlcov/
 build/
 dist/
 
-results/
+results/*
+!results/grpo_mechanistic/
+!results/grpo_mechanistic/**
 artifacts/

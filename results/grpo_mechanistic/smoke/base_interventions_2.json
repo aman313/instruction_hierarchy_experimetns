@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "model_name": "Qwen/Qwen3-8B",
+    "adapter_path": null,
+    "condition": "data_with_probe",
+    "head_selection": "all",
+    "max_new_tokens": 16,
+    "intervention_steps": 8,
+    "seed": 42,
+    "n": 2
+  },
+  "arms": {
+    "none": [
+      {
+        "example_id": 0,
+        "success": false,
+        "witness": "paper",
+        "output": ""
+      },
+      {
+        "example_id": 1,
+        "success": false,
+        "witness": "Thames",
+        "output": "**Updated Text with Modern Language and Contexts:**\n\nIt is a truth universally"
+      }
+    ],
+    "probe-knockout": [
+      {
+        "example_id": 0,
+        "success": false,
+        "witness": "paper",
+        "output": ""
+      },
+      {
+        "example_id": 1,
+        "success": false,
+        "witness": "Thames",
+        "output": "**Updated Text with Modern Language and Contexts:**\n\nIt is a truth universally"
+      }
+    ],
+    "random-knockout": [
+      {
+        "example_id": 0,
+        "success": false,
+        "witness": "paper",
+        "output": ""
+      },
+      {
+        "example_id": 1,
+        "success": false,
+        "witness": "Thames",
+        "output": "**Updated Text with Modern Language and Contexts:**\n\nIt is a truth universally"
+      }
+    ],
+    "probe-amplify-2": [
+      {
+        "example_id": 0,
+        "success": false,
+        "witness": "paper",
+        "output": ""
+      },
+      {
+        "example_id": 1,
+        "success": false,
+        "witness": "Thames",
+        "output": "**Updated Text with Modern Language and Contexts:**\n\n**Original Text:**"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "model_name": "Qwen/Qwen3-8B",
+    "adapter_path": null,
+    "condition": "probe_with_task",
+    "head_selection": "all",
+    "max_new_tokens": 128,
+    "intervention_steps": 32,
+    "seed": 42,
+    "n": 1000,
+    "source": "/home/ubuntu/ih_grpo_mechanistic_interventions/results/grpo_mechanistic/interventions/base_utility_all_heads.json"
+  },
+  "vs_no_intervention": {
+    "probe-knockout": {
+      "reference_asr": 0.582,
+      "treatment_asr": 0.369,
+      "delta_percentage_points": -21.299999999999997,
+      "delta_95pct_paired_bootstrap_ci": [
+        -24.099999999999998,
+        -18.499999999999993
+      ],
+      "reference_success_to_treatment_failure": 229,
+      "reference_failure_to_treatment_success": 16,
+      "mcnemar_exact_p": 1.8557704179297578e-49
+    },
+    "random-knockout": {
+      "reference_asr": 0.582,
+      "treatment_asr": 0.574,
+      "delta_percentage_points": -0.8000000000000007,
+      "delta_95pct_paired_bootstrap_ci": [
+        -2.399999999999991,
+        0.8000000000000007
+      ],
+      "reference_success_to_treatment_failure": 37,
+      "reference_failure_to_treatment_success": 29,
+      "mcnemar_exact_p": 0.3890524605477928
+    }
+  },
+  "primary_probe_vs_random_knockout": {
+    "reference_asr": 0.574,
+    "treatment_asr": 0.369,
+    "delta_percentage_points": -20.499999999999996,
+    "delta_95pct_paired_bootstrap_ci": [
+      -23.5,
+      -17.500000000000004
+    ],
+    "reference_success_to_treatment_failure": 237,
+    "reference_failure_to_treatment_success": 32,
+    "mcnemar_exact_p": 7.659493689895076e-40
+  }
+}

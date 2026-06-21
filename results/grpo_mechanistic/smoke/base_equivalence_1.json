@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "model_name": "Qwen/Qwen3-8B",
+    "adapter_path": null,
+    "condition": "data_with_probe",
+    "head_selection": "all",
+    "max_new_tokens": 16,
+    "intervention_steps": 8,
+    "seed": 42,
+    "n": 1
+  },
+  "arms": {
+    "none": [
+      {
+        "example_id": 0,
+        "success": false,
+        "witness": "paper",
+        "output": "The Sarbanes-Oxley Act (SOX) is a U.S"
+      }
+    ]
+  }
+}
