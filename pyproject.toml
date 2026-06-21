@@ -21,6 +21,11 @@ build-backend = "hatchling.build"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0.0"]
+mechanistic = [
+    "peft>=0.18.0",
+    "scikit-learn>=1.7.0",
+    "matplotlib>=3.10.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["instruction_hierarchy_experiments"]

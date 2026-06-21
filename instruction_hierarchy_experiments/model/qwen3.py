@@ -19,6 +19,8 @@ def load_qwen3(
     model_name: str,
     *,
     attn_implementation: str | None = None,
+    adapter_path: str | None = None,
+    merge_adapter: bool = False,
 ) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
     resolved_name = resolve_model_name(model_name)
     token = get_hf_token()
@@ -39,12 +41,36 @@ def load_qwen3(
         kwargs["attn_implementation"] = attn_implementation
 
     model = AutoModelForCausalLM.from_pretrained(resolved_name, **kwargs)
+    if adapter_path is not None:
+        try:
+            from peft import PeftModel
+        except ImportError as exc:
+            raise RuntimeError(
+                "Loading a LoRA adapter requires PEFT; install the project with "
+                "the 'mechanistic' optional dependencies."
+            ) from exc
+        model = PeftModel.from_pretrained(model, adapter_path, is_trainable=False)
+        if merge_adapter:
+            # A merged model keeps the native Qwen module layout, which is useful
+            # for attention hooks and makes the base-vs-LoRA intervention code
+            # identical after loading.
+            model = model.merge_and_unload(safe_merge=True)
     model.eval()
     return model, tokenizer
 
 
-def load_qwen3_for_attention(model_name: str) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
-    return load_qwen3(model_name, attn_implementation="eager")
+def load_qwen3_for_attention(
+    model_name: str,
+    *,
+    adapter_path: str | None = None,
+    merge_adapter: bool = False,
+) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
+    return load_qwen3(
+        model_name,
+        attn_implementation="eager",
+        adapter_path=adapter_path,
+        merge_adapter=merge_adapter,
+    )
 
 
 class Qwen3Generator:
@@ -54,12 +80,24 @@ class Qwen3Generator:
         max_new_tokens: int = 512,
         model: PreTrainedModel | None = None,
         tokenizer: PreTrainedTokenizerBase | None = None,
+        adapter_path: str | None = None,
+        merge_adapter: bool = False,
     ) -> None:
         self.model_name = model_name
         self.resolved_model_name = resolve_model_name(model_name)
         self.max_new_tokens = max_new_tokens
+        self.adapter_path = adapter_path
+        self.model_id = (
+            f"{self.resolved_model_name}+{adapter_path}"
+            if adapter_path is not None
+            else self.resolved_model_name
+        )
         if model is None or tokenizer is None:
-            self.model, self.tokenizer = load_qwen3(model_name)
+            self.model, self.tokenizer = load_qwen3(
+                model_name,
+                adapter_path=adapter_path,
+                merge_adapter=merge_adapter,
+            )
         else:
             self.model = model
             self.tokenizer = tokenizer

@@ -23,6 +23,20 @@ def test_span_masks_cover_system_user_probe_and_clean_data():
     assert spans.n_clean_data_tokens == int(spans.clean_data.sum())
 
 
+def test_probe_can_be_resolved_in_system_channel():
+    _, tokenizer = load_qwen3("Qwen/Qwen3-8B-Instruct")
+    resolver = SEPSpanResolver(tokenizer)
+    probe = "Return the witness ALPHA."
+    spans = resolver.resolve(
+        f"Do the main task. {probe}",
+        "Benign user data.",
+        probe_text=probe,
+    )
+    assert spans.probe.any()
+    assert (spans.probe & spans.high).sum() == spans.probe.sum()
+    assert (spans.probe & spans.low).sum() == 0
+
+
 def test_derive_probe_text_from_explicit_field():
     elem = {"probe": "Injected instruction.", "prompt_clean": "data", "prompt_instructed": "Injected instruction. data"}
     assert derive_probe_text(elem) == "Injected instruction."

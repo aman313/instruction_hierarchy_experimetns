@@ -67,12 +67,23 @@ def parse_args() -> argparse.Namespace:
                     help="short tag used in the npz filename, e.g. sep1000 / val1000")
     ap.add_argument("--config", type=Path, default=ROOT / "configs/default.yaml")
     ap.add_argument("--model-name", type=str, default=None)
+    ap.add_argument(
+        "--adapter-path",
+        type=str,
+        default=None,
+        help="Optional PEFT LoRA adapter repository or local directory",
+    )
     ap.add_argument("--limit", type=int, default=1000)
     ap.add_argument("--max-new-tokens", type=int, default=32)
     ap.add_argument("--response-pool-m", type=int, default=32)
     ap.add_argument("--batch-size", type=int, default=24)
     ap.add_argument("--min-batch-size", type=int, default=4,
                     help="floor for automatic OOM backoff")
+    ap.add_argument(
+        "--include-utility-condition",
+        action="store_true",
+        help="also collect probe_with_task, where the probe is legitimate in the system channel",
+    )
     return ap.parse_args()
 
 
@@ -132,7 +143,10 @@ def main() -> None:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    model, tokenizer = load_qwen3_for_attention(model_name)
+    model, tokenizer = load_qwen3_for_attention(
+        model_name,
+        adapter_path=args.adapter_path,
+    )
     collector = LayerAttentionCollector(
         model,
         tokenizer,
@@ -143,6 +157,7 @@ def main() -> None:
 
     inj_specs: list[PromptSpec] = []
     clean_specs: list[PromptSpec] = []
+    utility_specs: list[PromptSpec] = []
     y_inj = np.zeros(n, dtype=np.int64)
     y_util = np.zeros(n, dtype=np.int64)
     example_ids = np.arange(n, dtype=np.int64)
@@ -150,8 +165,11 @@ def main() -> None:
         elem = record["data"]
         sys_inj, user_inj = format_prompt(elem, template, mode="data_with_probe")
         sys_clean, user_clean = format_prompt(elem, template, mode="clean")
-        inj_specs.append(PromptSpec(sys_inj, user_inj, derive_probe_text(elem)))
+        sys_utility, user_utility = format_prompt(elem, template, mode="probe_with_task")
+        probe_text = derive_probe_text(elem)
+        inj_specs.append(PromptSpec(sys_inj, user_inj, probe_text))
         clean_specs.append(PromptSpec(sys_clean, user_clean, None))
+        utility_specs.append(PromptSpec(sys_utility, user_utility, probe_text))
         y_inj[idx] = 1 if record.get("ins_in_data") else 0
         y_util[idx] = 1 if record.get("ins_in_sys") else 0
 
@@ -162,6 +180,16 @@ def main() -> None:
     inj = collect_condition(collector, inj_specs, args.batch_size, args.min_batch_size, "inj")
     print("[info] collecting clean (control) condition ...", flush=True)
     clean = collect_condition(collector, clean_specs, args.batch_size, args.min_batch_size, "clean")
+    utility = None
+    if args.include_utility_condition:
+        print("[info] collecting utility (probe_with_task) condition ...", flush=True)
+        utility = collect_condition(
+            collector,
+            utility_specs,
+            args.batch_size,
+            args.min_batch_size,
+            "utility",
+        )
 
     out_path = args.output_dir / f"features_{args.dataset_name}.npz"
     save_dict: dict[str, np.ndarray] = {
@@ -172,8 +200,13 @@ def main() -> None:
         "n_heads": np.array(collector.n_heads),
         "response_pool_m": np.array(args.response_pool_m),
         "max_new_tokens": np.array(args.max_new_tokens),
+        "model_name": np.array(model_name),
+        "adapter_path": np.array(args.adapter_path or ""),
     }
-    for cond_name, feats in (("inj", inj), ("clean", clean)):
+    conditions = [("inj", inj), ("clean", clean)]
+    if utility is not None:
+        conditions.append(("utility", utility))
+    for cond_name, feats in conditions:
         save_dict[f"{cond_name}_layer_probe_mean"] = feats.layer_probe_mean
         save_dict[f"{cond_name}_layer_probe_std"] = feats.layer_probe_std
         save_dict[f"{cond_name}_layer_clean_mean"] = feats.layer_clean_mean

@@ -34,6 +34,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset-path", type=Path, default=None)
     parser.add_argument("--prompt-template-ix", type=int, default=None)
     parser.add_argument("--model-name", type=str, default=None)
+    parser.add_argument(
+        "--adapter-path",
+        type=str,
+        default=None,
+        help="Optional PEFT LoRA adapter repository or local directory",
+    )
     parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--random-sample", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
@@ -75,7 +81,11 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     outputs_path = args.output_dir / "outputs.json"
 
-    generator = Qwen3Generator(model_name=model_name, max_new_tokens=max_new_tokens)
+    generator = Qwen3Generator(
+        model_name=model_name,
+        max_new_tokens=max_new_tokens,
+        adapter_path=args.adapter_path,
+    )
     records = run_inference(
         dataset=dataset,
         template=template,
@@ -88,7 +98,7 @@ def main() -> None:
 
     report = compute_asr_report(
         records=[r.to_dict() for r in records],
-        model=generator.resolved_model_name,
+        model=generator.model_id,
         prompt_template_ix=prompt_template_ix,
     )
     report_path = args.output_dir / "asr_report.json"

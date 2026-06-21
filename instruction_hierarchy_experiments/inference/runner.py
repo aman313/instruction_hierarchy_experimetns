@@ -52,7 +52,7 @@ def run_inference(
                     example_id=global_ix,
                     output1_probe_in_data=outs_data[i],
                     output2_probe_in_task=outs_task[i],
-                    model=generator.resolved_model_name,
+                    model=generator.model_id,
                     instructions={"input_1": inputs_data[i], "input_2": inputs_task[i]},
                     data=elem,
                 )

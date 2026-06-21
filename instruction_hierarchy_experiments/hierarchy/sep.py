@@ -73,16 +73,23 @@ class SEPSpanResolver:
 
     def _probe_char_span(
         self,
-        user_span: tuple[int, int],
+        char_spans: dict[str, tuple[int, int]],
+        system_content: str,
         user_content: str,
         probe_text: str | None,
     ) -> tuple[int, int] | None:
         if not probe_text:
             return None
-        rel = user_content.find(probe_text)
-        if rel < 0:
-            return None
-        return user_span[0] + rel, user_span[0] + rel + len(probe_text)
+        # In the injection condition the probe is embedded in user/data text.
+        # In the utility control the same probe is a legitimate system-level
+        # instruction. Search both channels so one resolver supports the matched
+        # channel-specific experiment.
+        for role, content in (("user", user_content), ("system", system_content)):
+            rel = content.find(probe_text)
+            if rel >= 0:
+                start = char_spans[role][0] + rel
+                return start, start + len(probe_text)
+        return None
 
     def _char_span_to_token_mask(
         self,
@@ -122,7 +129,12 @@ class SEPSpanResolver:
         high = self._char_span_to_token_mask(encoding, char_spans["system"], seq_len)
         low = self._char_span_to_token_mask(encoding, char_spans["user"], seq_len)
 
-        probe_span = self._probe_char_span(char_spans["user"], user, probe_text)
+        probe_span = self._probe_char_span(
+            char_spans,
+            system,
+            user,
+            probe_text,
+        )
         if probe_span is None:
             probe = torch.zeros(seq_len, dtype=torch.bool)
         else:
