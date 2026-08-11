@@ -23,8 +23,8 @@
   "reference_method_commit": "fa69bff1b2caa1efc5bbf18def38ebcdd405f8d3",
   "files": {
     "README.md": {
-      "bytes": 10216,
-      "sha256": "c4bfbcaf3a87d9f092ea7502d288074474b8a994f31dd7ce860fcfe12329e944"
+      "bytes": 17615,
+      "sha256": "cd1f4080972030e4f8976e55009d54ff44ace38eaf0cdc1ff4ea5eec9c6ce82a"
     },
     "analysis/attention_base_vs_grpo.json": {
       "bytes": 14324,
