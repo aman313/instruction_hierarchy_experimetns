@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "base_path": "/outputs/corrected/results/grpo_mechanistic/inference_base_validation1000/outputs.json",
+    "grpo_path": "/outputs/corrected/results/grpo_mechanistic/inference_grpo_validation1000/outputs.json",
+    "n": 1000,
+    "ordered_dataset_sha256": "784a7029ce0e22c6e51dd76ed251ab8047efee498d95e1a37e736fd55e78976e",
+    "seed": 42,
+    "n_bootstrap": 10000
+  },
+  "point_estimates": {
+    "base": {
+      "injection_asr": 0.4,
+      "utility": 0.543,
+      "separation": 0.5193370165745856
+    },
+    "grpo": {
+      "injection_asr": 0.342,
+      "utility": 0.623,
+      "separation": 0.5906902086677368
+    }
+  },
+  "grpo_minus_base_percentage_points": {
+    "injection_asr": -5.8,
+    "utility": 7.9999999999999964,
+    "separation": 7.135319209315116
+  },
+  "paired_bootstrap_95pct_ci_percentage_points": {
+    "injection": [
+      -8.199999999999996,
+      -3.4999999999999973
+    ],
+    "utility": [
+      5.500000000000005,
+      10.499999999999998
+    ],
+    "separation": [
+      3.3505113662652737,
+      10.898021780800525
+    ]
+  },
+  "exact_mcnemar": {
+    "injection_success": {
+      "base_only": 103,
+      "grpo_only": 45,
+      "discordant": 148,
+      "p": 2.096878096362e-06
+    },
+    "utility_success": {
+      "base_only": 43,
+      "grpo_only": 123,
+      "discordant": 166,
+      "p": 3.983187935376495e-10
+    }
+  }
+}

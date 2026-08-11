@@ -1,0 +1,10 @@
+{
+  "dataset": "sep1000",
+  "rows": 1000,
+  "placements_checked": 2000,
+  "exact_probe_decodes": 2000,
+  "boundary_spill_placements": 0,
+  "max_boundary_spill_chars": 0,
+  "boundary_spill_examples": [],
+  "healthy": true
+}

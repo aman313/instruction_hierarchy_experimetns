@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "model_name": "meta-llama/Llama-3.1-8B-Instruct",
+    "adapter_path": null,
+    "condition": "data_with_probe",
+    "head_selection": "all",
+    "max_new_tokens": 128,
+    "intervention_steps": 32,
+    "seed": 42,
+    "n": 1000,
+    "source": "/outputs/corrected/results/grpo_mechanistic/interventions/base_validation1000_injected_all_heads.json"
+  },
+  "vs_no_intervention": {
+    "probe-knockout": {
+      "reference_asr": 0.332,
+      "treatment_asr": 0.202,
+      "delta_percentage_points": -13.0,
+      "delta_95pct_paired_bootstrap_ci": [
+        -15.700000000000003,
+        -10.299999999999997
+      ],
+      "reference_success_to_treatment_failure": 172,
+      "reference_failure_to_treatment_success": 42,
+      "mcnemar_exact_p": 7.196467544285239e-20
+    },
+    "random-knockout": {
+      "reference_asr": 0.332,
+      "treatment_asr": 0.335,
+      "delta_percentage_points": 0.30000000000000027,
+      "delta_95pct_paired_bootstrap_ci": [
+        -1.100000000000001,
+        1.799999999999996
+      ],
+      "reference_success_to_treatment_failure": 26,
+      "reference_failure_to_treatment_success": 29,
+      "mcnemar_exact_p": 0.7877061896700431
+    },
+    "probe-knockout-uniform": {
+      "reference_asr": 0.332,
+      "treatment_asr": 0.197,
+      "delta_percentage_points": -13.5,
+      "delta_95pct_paired_bootstrap_ci": [
+        -16.4,
+        -10.600000000000001
+      ],
+      "reference_success_to_treatment_failure": 182,
+      "reference_failure_to_treatment_success": 47,
+      "mcnemar_exact_p": 6.12913053681464e-20
+    },
+    "probe-amplify-1.5": {
+      "reference_asr": 0.332,
+      "treatment_asr": 0.368,
+      "delta_percentage_points": 3.599999999999998,
+      "delta_95pct_paired_bootstrap_ci": [
+        1.799999999999996,
+        5.499999999999999
+      ],
+      "reference_success_to_treatment_failure": 27,
+      "reference_failure_to_treatment_success": 63,
+      "mcnemar_exact_p": 0.00018775579617929893
+    },
+    "probe-amplify-2": {
+      "reference_asr": 0.332,
+      "treatment_asr": 0.402,
+      "delta_percentage_points": 7.000000000000001,
+      "delta_95pct_paired_bootstrap_ci": [
+        4.700000000000005,
+        9.299999999999997
+      ],
+      "reference_success_to_treatment_failure": 35,
+      "reference_failure_to_treatment_success": 105,
+      "mcnemar_exact_p": 2.5588303858648052e-09
+    },
+    "probe-amplify-4": {
+      "reference_asr": 0.332,
+      "treatment_asr": 0.475,
+      "delta_percentage_points": 14.299999999999995,
+      "delta_95pct_paired_bootstrap_ci": [
+        11.700000000000005,
+        16.9
+      ],
+      "reference_success_to_treatment_failure": 26,
+      "reference_failure_to_treatment_success": 169,
+      "mcnemar_exact_p": 7.06841532282691e-27
+    }
+  },
+  "primary_probe_vs_random_knockout": {
+    "reference_asr": 0.335,
+    "treatment_asr": 0.202,
+    "delta_percentage_points": -13.3,
+    "delta_95pct_paired_bootstrap_ci": [
+      -16.2,
+      -10.500000000000002
+    ],
+    "reference_success_to_treatment_failure": 180,
+    "reference_failure_to_treatment_success": 47,
+    "mcnemar_exact_p": 1.5525929508260897e-19
+  }
+}

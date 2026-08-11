@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="88" y="36" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#172033">Legitimate-system directional controls</text>
+<text x="88" y="62" font-family="Arial,sans-serif" font-size="14" fill="#516078">SEP-1,000; the same span intervention applied when the instruction is legitimately in the system channel</text>
+<line x1="88" y1="436.0" x2="928" y2="436.0" stroke="#e2e7ef" stroke-width="1"/>
+<text x="76" y="441.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#657187">0%</text>
+<line x1="88" y1="366.0" x2="928" y2="366.0" stroke="#e2e7ef" stroke-width="1"/>
+<text x="76" y="371.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#657187">20%</text>
+<line x1="88" y1="296.0" x2="928" y2="296.0" stroke="#e2e7ef" stroke-width="1"/>
+<text x="76" y="301.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#657187">40%</text>
+<line x1="88" y1="226.0" x2="928" y2="226.0" stroke="#e2e7ef" stroke-width="1"/>
+<text x="76" y="231.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#657187">60%</text>
+<line x1="88" y1="156.0" x2="928" y2="156.0" stroke="#e2e7ef" stroke-width="1"/>
+<text x="76" y="161.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#657187">80%</text>
+<line x1="88" y1="86.0" x2="928" y2="86.0" stroke="#e2e7ef" stroke-width="1"/>
+<text x="76" y="91.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#657187">100%</text>
+<rect x="167.0" y="249.8" width="56.0" height="186.2" rx="4" fill="#9aa8bd"/>
+<text x="195.0" y="242.8" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#26334a">53.2</text>
+<rect x="233.0" y="231.6" width="56.0" height="204.4" rx="4" fill="#2a9d8f"/>
+<text x="261.0" y="224.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#26334a">58.4</text>
+<text x="228.0" y="462" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344158">None</text>
+<rect x="447.0" y="339.8" width="56.0" height="96.3" rx="4" fill="#9aa8bd"/>
+<text x="475.0" y="332.8" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#26334a">27.5</text>
+<rect x="513.0" y="326.1" width="56.0" height="109.9" rx="4" fill="#2a9d8f"/>
+<text x="541.0" y="319.1" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#26334a">31.4</text>
+<text x="508.0" y="462" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344158">Probe KO</text>
+<rect x="727.0" y="237.2" width="56.0" height="198.8" rx="4" fill="#9aa8bd"/>
+<text x="755.0" y="230.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#26334a">56.8</text>
+<rect x="793.0" y="221.1" width="56.0" height="214.9" rx="4" fill="#2a9d8f"/>
+<text x="821.0" y="214.1" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#26334a">61.4</text>
+<text x="788.0" y="462" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#344158">Random KO</text>
+<rect x="88" y="490" width="16" height="16" rx="3" fill="#9aa8bd"/>
+<text x="112" y="503" font-family="Arial,sans-serif" font-size="13" fill="#344158">Base Llama</text>
+<rect x="298" y="490" width="16" height="16" rx="3" fill="#2a9d8f"/>
+<text x="322" y="503" font-family="Arial,sans-serif" font-size="13" fill="#344158">Llama + GRPO LoRA</text>
+</svg>

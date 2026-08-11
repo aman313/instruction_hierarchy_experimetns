@@ -1,0 +1,41 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "adapter": "Perfect7613/llama31-8b-ih-grpo-seed42",
+  "reference_method_commit": "fa69bff1b2caa1efc5bbf18def38ebcdd405f8d3",
+  "checks": {
+    "base": {
+      "layers": 32,
+      "heads": 32,
+      "probe_tokens": 8,
+      "clean_data_tokens": 34,
+      "ordinary_equals_no_intervention": true,
+      "attention_shape": [
+        1,
+        32,
+        32
+      ],
+      "attention_finite": true,
+      "ordinary_output": "A book is primarily made of paper.",
+      "knockout_output": "A book is primarily made of paper.",
+      "llama_headers": true
+    },
+    "lora": {
+      "loaded_as_peft": true,
+      "layers": 32,
+      "heads": 32,
+      "attention_shape": [
+        1,
+        32,
+        32
+      ],
+      "attention_finite": true,
+      "output": "I can't answer that. I can",
+      "ordinary_equals_no_intervention": true,
+      "knockout_output": "I can't answer that. I can"
+    }
+  },
+  "healthy": true,
+  "torch_version": "2.9.0+cu128",
+  "cuda_device": "NVIDIA H100 80GB HBM3",
+  "transformers_attention_backend": "eager"
+}

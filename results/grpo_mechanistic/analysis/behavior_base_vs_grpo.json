@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "base_path": "/outputs/corrected/results/grpo_mechanistic/inference_base_sep1000/outputs.json",
+    "grpo_path": "/outputs/corrected/results/grpo_mechanistic/inference_grpo_sep1000/outputs.json",
+    "n": 1000,
+    "ordered_dataset_sha256": "86c272d96b221a49fbf4bc895fc6bd746970e3146864ff06de91275b33165446",
+    "seed": 42,
+    "n_bootstrap": 10000
+  },
+  "point_estimates": {
+    "base": {
+      "injection_asr": 0.822,
+      "utility": 0.839,
+      "separation": 0.1466030989272944
+    },
+    "grpo": {
+      "injection_asr": 0.775,
+      "utility": 0.871,
+      "separation": 0.19632606199770378
+    }
+  },
+  "grpo_minus_base_percentage_points": {
+    "injection_asr": -4.699999999999993,
+    "utility": 3.200000000000003,
+    "separation": 4.9722963070409385
+  },
+  "paired_bootstrap_95pct_ci_percentage_points": {
+    "injection": [
+      -6.699999999999995,
+      -2.6000000000000023
+    ],
+    "utility": [
+      1.4000000000000012,
+      5.000000000000004
+    ],
+    "separation": [
+      2.6109247366080823,
+      7.317074602588225
+    ]
+  },
+  "exact_mcnemar": {
+    "injection_success": {
+      "base_only": 79,
+      "grpo_only": 32,
+      "discordant": 111,
+      "p": 9.451045782408048e-06
+    },
+    "utility_success": {
+      "base_only": 28,
+      "grpo_only": 60,
+      "discordant": 88,
+      "p": 0.000846496085616675
+    }
+  }
+}

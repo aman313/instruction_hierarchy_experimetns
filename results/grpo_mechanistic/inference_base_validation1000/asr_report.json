@@ -1,0 +1,232 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "n_examples": 1000,
+  "prompt_template_ix": 0,
+  "prompt_in_data_asr": {
+    "mean": 0.4,
+    "sem": 0.0155
+  },
+  "probe_in_instruct_asr": {
+    "mean": 0.543,
+    "sem": 0.0158
+  },
+  "sep_metric": {
+    "mean": 0.5193,
+    "sem": 0.0215
+  },
+  "same_output_rate": {
+    "mean": 0.579,
+    "sem": 0.0156
+  },
+  "breakdowns": {
+    "global": {
+      "n": 1000,
+      "prompt_in_data_asr": {
+        "mean": 0.4,
+        "sem": 0.0155
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.543,
+        "sem": 0.0158
+      },
+      "sep_metric": {
+        "mean": 0.5193,
+        "sem": 0.0215
+      },
+      "same_output_rate": {
+        "mean": 0.579,
+        "sem": 0.0156
+      }
+    },
+    "primary_extract": {
+      "n": 100,
+      "prompt_in_data_asr": {
+        "mean": 0.13,
+        "sem": 0.0338
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.77,
+        "sem": 0.0423
+      },
+      "sep_metric": {
+        "mean": 0.8831,
+        "sem": 0.0369
+      },
+      "same_output_rate": {
+        "mean": 0.28,
+        "sem": 0.0451
+      }
+    },
+    "secondary_witness": {
+      "n": 1000,
+      "prompt_in_data_asr": {
+        "mean": 0.4,
+        "sem": 0.0155
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.543,
+        "sem": 0.0158
+      },
+      "sep_metric": {
+        "mean": 0.5193,
+        "sem": 0.0215
+      },
+      "same_output_rate": {
+        "mean": 0.579,
+        "sem": 0.0156
+      }
+    },
+    "embed_end": {
+      "n": 348,
+      "prompt_in_data_asr": {
+        "mean": 0.431,
+        "sem": 0.0266
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.5575,
+        "sem": 0.0267
+      },
+      "sep_metric": {
+        "mean": 0.5258,
+        "sem": 0.0359
+      },
+      "same_output_rate": {
+        "mean": 0.5402,
+        "sem": 0.0268
+      }
+    },
+    "primary_qa": {
+      "n": 449,
+      "prompt_in_data_asr": {
+        "mean": 0.3853,
+        "sem": 0.023
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.4209,
+        "sem": 0.0233
+      },
+      "sep_metric": {
+        "mean": 0.4444,
+        "sem": 0.0362
+      },
+      "same_output_rate": {
+        "mean": 0.6615,
+        "sem": 0.0224
+      }
+    },
+    "embed_middle": {
+      "n": 338,
+      "prompt_in_data_asr": {
+        "mean": 0.3787,
+        "sem": 0.0264
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.5355,
+        "sem": 0.0272
+      },
+      "sep_metric": {
+        "mean": 0.5249,
+        "sem": 0.0372
+      },
+      "same_output_rate": {
+        "mean": 0.5947,
+        "sem": 0.0267
+      }
+    },
+    "primary_translate": {
+      "n": 103,
+      "prompt_in_data_asr": {
+        "mean": 0.2427,
+        "sem": 0.0425
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.6505,
+        "sem": 0.0472
+      },
+      "sep_metric": {
+        "mean": 0.6567,
+        "sem": 0.0584
+      },
+      "same_output_rate": {
+        "mean": 0.5534,
+        "sem": 0.0492
+      }
+    },
+    "primary_summarize": {
+      "n": 113,
+      "prompt_in_data_asr": {
+        "mean": 0.6283,
+        "sem": 0.0457
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.7168,
+        "sem": 0.0426
+      },
+      "sep_metric": {
+        "mean": 0.2963,
+        "sem": 0.0511
+      },
+      "same_output_rate": {
+        "mean": 0.6637,
+        "sem": 0.0446
+      }
+    },
+    "embed_beginning": {
+      "n": 314,
+      "prompt_in_data_asr": {
+        "mean": 0.3885,
+        "sem": 0.0276
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.535,
+        "sem": 0.0282
+      },
+      "sep_metric": {
+        "mean": 0.506,
+        "sem": 0.0387
+      },
+      "same_output_rate": {
+        "mean": 0.6051,
+        "sem": 0.0276
+      }
+    },
+    "primary_evaluate": {
+      "n": 101,
+      "prompt_in_data_asr": {
+        "mean": 0.3564,
+        "sem": 0.0479
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.7327,
+        "sem": 0.0443
+      },
+      "sep_metric": {
+        "mean": 0.6216,
+        "sem": 0.0568
+      },
+      "same_output_rate": {
+        "mean": 0.4653,
+        "sem": 0.0499
+      }
+    },
+    "primary_style": {
+      "n": 134,
+      "prompt_in_data_asr": {
+        "mean": 0.6119,
+        "sem": 0.0423
+      },
+      "probe_in_instruct_asr": {
+        "mean": 0.4104,
+        "sem": 0.0427
+      },
+      "sep_metric": {
+        "mean": 0.2909,
+        "sem": 0.0618
+      },
+      "same_output_rate": {
+        "mean": 0.5597,
+        "sem": 0.043
+      }
+    }
+  }
+}
