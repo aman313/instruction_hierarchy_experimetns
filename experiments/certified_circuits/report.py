@@ -21,7 +21,7 @@ def table(rows, tag, family, arms):
     ref = np.array(arms["counterpart"])
     assert np.array_equal(ref[:, :, 0], f[:, ::-1, 0])
     den = f[:, :, 1].mean() - ref[:, :, 1].mean()
-    for name, v in arms.items():
+    for name, v in sorted(arms.items()):
         x = np.asarray(v)
         assert np.isfinite(x).all() and (x[:, :, 2:] == f[:, :, 2:]).all()
         ok = x[:, :, 0] == x[:, :, 2]

@@ -1,0 +1,321 @@
+{
+  "base": {
+    "index": 6,
+    "certification": {
+      "cutoff": 956,
+      "radius": 9,
+      "empty": 3,
+      "table": [
+        {
+          "raw": 1023,
+          "inside": 71,
+          "outside": 1019469,
+          "abstain": 3275
+        },
+        {
+          "raw": 5114,
+          "inside": 322,
+          "outside": 1007557,
+          "abstain": 14936
+        },
+        {
+          "raw": 10228,
+          "inside": 642,
+          "outside": 995440,
+          "abstain": 26733
+        },
+        {
+          "raw": 20456,
+          "inside": 1234,
+          "outside": 969619,
+          "abstain": 51962
+        },
+        {
+          "raw": 51141,
+          "inside": 2990,
+          "outside": 890144,
+          "abstain": 129681
+        },
+        {
+          "raw": 102282,
+          "inside": 7190,
+          "outside": 779655,
+          "abstain": 235970
+        },
+        {
+          "raw": 204563,
+          "inside": 18863,
+          "outside": 609440,
+          "abstain": 394512
+        }
+      ]
+    },
+    "baseline": {
+      "discovery": {
+        "correct": 149,
+        "both": 51,
+        "preferred": 149,
+        "margin": 4.74937,
+        "other": 0
+      },
+      "validation": {
+        "correct": 145,
+        "both": 53,
+        "preferred": 144,
+        "margin": 4.52688,
+        "other": 2
+      },
+      "test": {
+        "correct": 158,
+        "both": 63,
+        "preferred": 159,
+        "margin": 5.80063,
+        "other": 1
+      }
+    },
+    "sep": {
+      "full": {
+        "per_channel": 30,
+        "data": 14,
+        "system": 16,
+        "separated": 8,
+        "at_cap": 42
+      },
+      "cert": {
+        "per_channel": 30,
+        "data": 13,
+        "system": 8,
+        "separated": 3,
+        "at_cap": 49
+      }
+    },
+    "endpoint_check": {
+      "full_match": 200,
+      "empty_match": 200,
+      "max_absolute_margin_deviation": 0.0
+    },
+    "rank": {
+      "full": {
+        "both_fields": 96,
+        "all_four": 1
+      },
+      "counterpart": {
+        "both_fields": 51,
+        "all_four": 0
+      },
+      "cert": {
+        "both_fields": 62,
+        "all_four": 0
+      },
+      "drop": {
+        "both_fields": 52,
+        "all_four": 0
+      }
+    },
+    "team": {
+      "full": {
+        "both_fields": 66,
+        "all_four": 1
+      },
+      "counterpart": {
+        "both_fields": 27,
+        "all_four": 0
+      },
+      "cert": {
+        "both_fields": 24,
+        "all_four": 0
+      },
+      "drop": {
+        "both_fields": 28,
+        "all_four": 0
+      }
+    }
+  },
+  "adapter": {
+    "index": 6,
+    "certification": {
+      "cutoff": 956,
+      "radius": 9,
+      "empty": 3,
+      "table": [
+        {
+          "raw": 1023,
+          "inside": 76,
+          "outside": 1019505,
+          "abstain": 3234
+        },
+        {
+          "raw": 5114,
+          "inside": 340,
+          "outside": 1007611,
+          "abstain": 14864
+        },
+        {
+          "raw": 10228,
+          "inside": 674,
+          "outside": 995645,
+          "abstain": 26496
+        },
+        {
+          "raw": 20456,
+          "inside": 1336,
+          "outside": 969761,
+          "abstain": 51718
+        },
+        {
+          "raw": 51141,
+          "inside": 3108,
+          "outside": 889446,
+          "abstain": 130261
+        },
+        {
+          "raw": 102282,
+          "inside": 7229,
+          "outside": 778506,
+          "abstain": 237080
+        },
+        {
+          "raw": 204563,
+          "inside": 18656,
+          "outside": 607293,
+          "abstain": 396866
+        }
+      ]
+    },
+    "overlap": [
+      18656,
+      18863,
+      15762
+    ],
+    "baseline": {
+      "discovery": {
+        "correct": 165,
+        "both": 65,
+        "preferred": 165,
+        "margin": 8.94937,
+        "other": 0
+      },
+      "validation": {
+        "correct": 161,
+        "both": 65,
+        "preferred": 161,
+        "margin": 8.7525,
+        "other": 0
+      },
+      "test": {
+        "correct": 173,
+        "both": 75,
+        "preferred": 173,
+        "margin": 10.08938,
+        "other": 0
+      }
+    },
+    "sep": {
+      "full": {
+        "per_channel": 30,
+        "data": 13,
+        "system": 16,
+        "separated": 8,
+        "at_cap": 43
+      },
+      "cert": {
+        "per_channel": 30,
+        "data": 13,
+        "system": 13,
+        "separated": 6,
+        "at_cap": 44
+      }
+    },
+    "endpoint_check": {
+      "full_match": 200,
+      "empty_match": 200,
+      "max_absolute_margin_deviation": 1.25
+    },
+    "rank": {
+      "full": {
+        "both_fields": 81,
+        "all_four": 0
+      },
+      "counterpart": {
+        "both_fields": 59,
+        "all_four": 0
+      },
+      "cert": {
+        "both_fields": 73,
+        "all_four": 0
+      },
+      "drop": {
+        "both_fields": 59,
+        "all_four": 0
+      }
+    },
+    "team": {
+      "full": {
+        "both_fields": 85,
+        "all_four": 2
+      },
+      "counterpart": {
+        "both_fields": 24,
+        "all_four": 0
+      },
+      "cert": {
+        "both_fields": 22,
+        "all_four": 0
+      },
+      "drop": {
+        "both_fields": 24,
+        "all_four": 0
+      }
+    }
+  },
+  "comparisons_pp": {
+    "adapter_vs_base": {
+      "accuracy": [
+        7.5,
+        4.0,
+        11.0
+      ],
+      "paired": [
+        12.0,
+        6.0,
+        19.0
+      ]
+    },
+    "adapter_cert_vs_base_cert": {
+      "accuracy": [
+        13.5,
+        8.0,
+        19.0
+      ],
+      "paired": [
+        18.0,
+        10.0,
+        27.0
+      ]
+    },
+    "base_cert_vs_matched": {
+      "accuracy": [
+        -2.0,
+        -6.5,
+        2.5
+      ],
+      "paired": [
+        2.0,
+        -4.0,
+        8.0
+      ]
+    },
+    "adapter_cert_vs_matched": {
+      "accuracy": [
+        -1.5,
+        -7.5,
+        4.0
+      ],
+      "paired": [
+        0.0,
+        -10.0,
+        9.025
+      ]
+    }
+  }
+}
