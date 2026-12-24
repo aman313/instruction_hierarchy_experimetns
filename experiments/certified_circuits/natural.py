@@ -1,13 +1,16 @@
 """Small free-generation transfer test on original SEP. No prompt or completion text in results."""
 
-import sys, json
+import json
+import sys
 from pathlib import Path
+
 import torch
 from tokenizers import Tokenizer
-from graph import Graph
+
 from baseline import load
-from discover import note, save, adapt
+from discover import adapt, note, save
 from evaluate import read_masks
+from graph import Graph
 
 
 def stack_cache(parts):
@@ -54,7 +57,7 @@ def evaluate_sep(g, chosen):
             if policy == "cert":
                 refs.append({})
                 _, v = g.forward(x.flip(0), capture=True, cache=refs[-1])
-                opts = dict(reference=v, mask=chosen)
+                opts = {"reference": v, "mask": chosen}
             z, _ = g.forward(x, cache=pieces[-1], **opts)
             pred.append(z.argmax(-1))
             del opts
@@ -69,12 +72,12 @@ def evaluate_sep(g, chosen):
         ids = [torch.cat(pred)]
         for j in range(127):
             x = embed(ids[-1][:, None])
-            opts = dict(
-                positions=lens[:, None] + j,
-                allowed=torch.nn.functional.pad(valid, (0, j + 1), value=True)[
+            opts = {
+                "positions": lens[:, None] + j,
+                "allowed": torch.nn.functional.pad(valid, (0, j + 1), value=True)[
                     :, None, None, :
                 ],
-            )
+            }
             # Use the same generated history for the paired reference.
             if ref is not None:
                 _, v = g.forward(x, capture=True, cache=ref, **opts)

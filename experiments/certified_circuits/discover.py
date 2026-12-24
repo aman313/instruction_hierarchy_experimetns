@@ -1,12 +1,18 @@
 """Paired edge discovery and exact Monte Carlo membership tests."""
 
-import math, hashlib, json, zipfile, sys, time
+import hashlib
+import json
+import math
+import sys
+import time
 from pathlib import Path
-from baseline import load, batches, cases, summary, measure, base
-from graph import Graph
+
 import torch
-from torch import nn
 import torch.nn.functional as F
+from torch import nn
+
+from baseline import batches, cases, load
+from graph import Graph
 
 FRACTIONS = [0.001, 0.005, 0.01, 0.02, 0.05, 0.10, 0.20]
 START = time.time()
@@ -95,16 +101,18 @@ def certify(scores, draws=1000, p=0.95, tau=0.9):
         inc = int((counts[j] >= cutoff).sum())
         exc = int((counts[j] <= draws - cutoff).sum())
         assert int(counts[j].sum()) == width * int(masks.any(1).sum())
-        table.append(dict(raw=width, inside=inc, outside=exc, abstain=e - inc - exc))
+        table.append(
+            {"raw": width, "inside": inc, "outside": exc, "abstain": e - inc - exc}
+        )
     return (
         full,
         counts,
-        dict(
-            cutoff=cutoff,
-            radius=math.floor(math.log(1.5 - tau) / math.log(p)),
-            empty=int((~masks.any(1)).sum()),
-            table=table,
-        ),
+        {
+            "cutoff": cutoff,
+            "radius": math.floor(math.log(1.5 - tau) / math.log(p)),
+            "empty": int((~masks.any(1)).sum()),
+            "table": table,
+        },
     )
 
 
@@ -149,7 +157,7 @@ def discover(g, data, log, name):
     rows = data["discovery"]
     probe = next(batches(rows[:2], 2))
     ids, y = probe
-    x, z, _ = g.pairs(ids)
+    _x, z, _ = g.pairs(ids)
     native = g.m(input_ids=ids, use_cache=False, logits_to_keep=1).logits[:, -1].float()
     diff = (native - z).abs()
     assert (native.argmax(-1) == z.argmax(-1)).all() and diff.max() < 1.0

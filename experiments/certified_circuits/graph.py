@@ -1,6 +1,7 @@
 """Qwen3 residual graph. Edges have no token axis. Each includes all positions."""
 
 from dataclasses import dataclass
+
 import torch
 import torch.nn.functional as F
 from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb
@@ -38,7 +39,7 @@ class Graph:
 
     def separated(self, attn, y):
         # o_proj is linear. Split its columns into per-head source vectors.
-        b, t, _, _ = y.shape
+        _b, _t, _, _ = y.shape
         w = attn.o_proj.weight.view(self.w, self.h, self.d)
         out = torch.einsum("bthd,whd->bhtw", y, w)
         if hasattr(attn.o_proj, "adapter"):

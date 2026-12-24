@@ -1,10 +1,13 @@
 """Held-out circuit evaluation. Compute counterfactuals with the same labels throughout."""
 
-import torch, json, sys, numpy as np
-from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+
+from baseline import base, batches, cases, load, measure, summary
+from discover import FRACTIONS, adapt, discover, match, note, save
 from graph import Graph
-from baseline import load, cases, measure, summary, batches, base
-from discover import FRACTIONS, match, note, save, adapt, discover
 
 
 def read_masks(name, device):
@@ -12,7 +15,7 @@ def read_masks(name, device):
         return (
             torch.from_numpy(a["order"]).to(device).long(),
             torch.from_numpy(a["votes"].astype("int32")).to(device),
-            dict(cutoff=int(a["cutoff"])),
+            {"cutoff": int(a["cutoff"])},
         )
 
 
@@ -65,7 +68,7 @@ def choose(log):
 
 
 def validate(g, data, masks, log):
-    rank, hits, details = masks
+    _rank, hits, details = masks
     variants = {
         "keep" + str(j): (counts >= details["cutoff"]).to(g.m.dtype)
         for j, counts in enumerate(hits)
@@ -85,7 +88,7 @@ def validate(g, data, masks, log):
 
 
 def intervention(g, data, masks, log, chosen, extra=None):
-    rank, hits, details = masks
+    rank, _hits, _details = masks
     j = log["index"]
 
     def cut(n):
@@ -164,8 +167,6 @@ def main():
         )
         note("C6 cross", stats(log["base_cross"]))
         save(log)
-    if name == "transfer":
-        evaluate(g, data, chosen, log, ("rankX", "rankY", "teamX", "teamY"))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 import torch
 from transformers import Qwen3Config, Qwen3ForCausalLM
+
 from graph import Graph
 
 
@@ -36,7 +37,7 @@ def test_graph():
     torch.autograd.grad(logits[0, 1], w)
     # Most downstream MLP input from first-layer MLP source, checked with a central difference
     i = 5
-    region, rows, n = g.blocks(i)
+    region, _rows, _n = g.blocks(i)
     j = 5
     step = 0.002
 

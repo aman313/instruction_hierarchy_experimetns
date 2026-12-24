@@ -1,7 +1,10 @@
 """C1 native Qwen3 next-token evaluation and shared scoring."""
 
-import hashlib, json, time, sys
+import hashlib
+import json
+import sys
 from pathlib import Path
+
 import torch
 from transformers import Qwen3ForCausalLM
 
@@ -56,14 +59,14 @@ def measure(z, labels):
 def summary(data):
     d = torch.as_tensor(data, dtype=torch.float64)
     right = d[:, :, 0] == d[:, :, 2]
-    return dict(
-        pairs=len(d),
-        exact=int(right.sum()),
-        both=int(right.all(1).sum()),
-        margin=round(d[:, :, 1].mean().item(), 5),
-        preferred=int((d[:, :, 1] > 0).sum()),
-        other=int((~right & (d[:, :, 0] != d[:, :, 3])).sum()),
-    )
+    return {
+        "pairs": len(d),
+        "exact": int(right.sum()),
+        "both": int(right.all(1).sum()),
+        "margin": round(d[:, :, 1].mean().item(), 5),
+        "preferred": int((d[:, :, 1] > 0).sum()),
+        "other": int((~right & (d[:, :, 0] != d[:, :, 3])).sum()),
+    }
 
 
 @torch.no_grad()

@@ -1,13 +1,15 @@
 """Use aligned archived SingleIH inputs on unseen probe groups from the earlier screen."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 from tokenizers import Tokenizer
 
 
 def build(path, inputs, output):
     tok = Tokenizer.from_file(str(Path(path) / "tokenizer.json"))
-    src = json.load(open(inputs))
+    src = json.loads(Path(inputs).read_bytes())
     import numpy as np
 
     def probe(row):
@@ -34,7 +36,7 @@ def build(path, inputs, output):
         "aligned",
         len(rows),
         "eligible",
-        len(set(idx[i] for i, a, b, w, g in rows)),
+        len({idx[i] for i, a, b, w, g in rows}),
         "last ids",
         rows[0][1][-6:],
     )

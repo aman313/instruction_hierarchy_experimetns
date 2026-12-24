@@ -1,11 +1,13 @@
 """Exact edge count control plus exploratory comparison to less stratified randomization."""
 
 import sys
+
 import torch
+
+from baseline import cases, load
+from discover import adapt, note, save
+from evaluate import read_masks, run, stats
 from graph import Graph
-from baseline import load, cases
-from discover import note, save, adapt
-from evaluate import read_masks, run, stats, evaluate
 
 
 def main():
@@ -43,6 +45,29 @@ def main():
                 adapt(m)
                 _, hits, d = read_masks(name, m.device)
                 chosen = (hits[int(sys.argv[4])] >= d["cutoff"]).to(m.dtype)
+            # Exploratory endpoint audit and two controls for the
+            # embedding -> first MLP edge fixed by source-stratified matching.
+            all_edges = torch.ones_like(chosen)
+            single = torch.zeros_like(chosen)
+            single[48] = 1
+            assert g.groups[1][2] == 48
+            no_embedding = chosen.clone()
+            for _, _, start, r, n in g.groups:
+                no_embedding[start : start + r * n : n] = 0
+            audit = run(
+                g,
+                data["test"],
+                {
+                    "all_edges": all_edges,
+                    "no_edges": 1 - all_edges,
+                    "drop_first_mlp_input": 1 - single,
+                    "drop_nonembedding": 1 - no_embedding,
+                    "drop_embedding_only": 1 - (chosen - no_embedding),
+                },
+            )
+            log[name + "_audit"] = audit
+            note("audit", name, [(a, v["exact"]) for a, v in stats(audit).items()])
+            save(log)
             for k in ("rankX", "rankY", "teamX", "teamY"):
                 out = run(g, data[k], {"cert": chosen, "drop": 1 - chosen})
                 log[name + "_" + k] = out
