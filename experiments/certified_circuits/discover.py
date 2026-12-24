@@ -128,7 +128,7 @@ def match(g, mask, seed):
                 part[:, pick] = v[
                     torch.randperm(len(v), generator=gen, device=mask.device)
                 ].view(len(part), -1)
-    assert out.sum() == mask.sum()
+    assert out.bool().sum() == mask.bool().sum()
     return out
 
 

@@ -71,13 +71,26 @@ class Graph:
         )
 
     def forward(
-        self, x, *, capture=False, delta=None, mask=None, reference=None, probe=None
+        self,
+        x,
+        *,
+        capture=False,
+        delta=None,
+        mask=None,
+        reference=None,
+        probe=None,
+        cache=None,
+        allowed=None,
+        positions=None,
     ):
         """Use paired reference sources for all omitted edges. Capture local gradients before norm."""
         b, t, d = x.shape
         m = self.m
         h = self.h
-        rope = m.model.rotary_emb(x, torch.arange(t, device=x.device)[None])
+        rope = m.model.rotary_emb(
+            x,
+            torch.arange(t, device=x.device)[None] if positions is None else positions,
+        )
         buf = None
         if capture or mask is not None:
             buf = x.new_empty(b, self.src, t, d)
@@ -131,8 +144,20 @@ class Graph:
                 k = a.k_norm(a.k_proj(u).view(b, t, self.k, self.d)).transpose(1, 2)
                 v = a.v_proj(u).view(b, t, self.k, self.d).transpose(1, 2)
             q, k = apply_rotary_pos_emb(q, k, *rope)
+            incremental = cache is not None and l in cache
+            if incremental:
+                assert t == 1
+                k = torch.cat((cache[l][0], k), 2)
+                v = torch.cat((cache[l][1], v), 2)
+            if cache is not None:
+                cache[l] = (k, v)
             y = F.scaled_dot_product_attention(
-                q, k, v, is_causal=True, enable_gqa=True
+                q,
+                k,
+                v,
+                is_causal=allowed is None and not incremental,
+                attn_mask=allowed,
+                enable_gqa=True,
             ).transpose(1, 2)
             if buf is not None:
                 buf[:, j : j + h] = self.separated(a, y)
