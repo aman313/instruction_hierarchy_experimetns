@@ -1,0 +1,364 @@
+[
+  {
+    "model": "base",
+    "edges": 1022815,
+    "cutoffs": {
+      "85": 922,
+      "90": 959,
+      "95": 990
+    },
+    "empty": {
+      "85": 0,
+      "95": 3,
+      "99": 380
+    },
+    "radii": {
+      "d85t85": 2,
+      "d85t90": 3,
+      "d85t95": 3,
+      "d95t85": 8,
+      "d95t90": 9,
+      "d95t95": 11,
+      "d99t85": 42,
+      "d99t90": 50,
+      "d99t95": 59
+    },
+    "order_changes": 0,
+    "vote_changes": 0,
+    "full": {
+      "correct": 158,
+      "both": 63
+    },
+    "validation_full": {
+      "correct": 145,
+      "both": 53
+    },
+    "counterpart": {
+      "correct": 41,
+      "both": 4
+    },
+    "ordinary": {
+      "peak": {
+        "key": "ordinary_12",
+        "edges": 818252,
+        "val": 146,
+        "correct": 159,
+        "both": 64
+      },
+      "targets": {
+        "80": {
+          "key": "ordinary_06",
+          "edges": 204563,
+          "val": 129,
+          "correct": 143,
+          "both": 58,
+          "met_on_test": true
+        },
+        "90": {
+          "key": "ordinary_07",
+          "edges": 306844,
+          "val": 136,
+          "correct": 154,
+          "both": 60,
+          "met_on_test": true
+        },
+        "95": {
+          "key": "ordinary_09",
+          "edges": 511408,
+          "val": 140,
+          "correct": 160,
+          "both": 64,
+          "met_on_test": true
+        },
+        "100": {
+          "key": "ordinary_12",
+          "edges": 818252,
+          "val": 146,
+          "correct": 159,
+          "both": 64,
+          "met_on_test": true
+        }
+      }
+    },
+    "certified": {
+      "peak": {
+        "key": "d85t90_11",
+        "edges": 342198,
+        "val": 148,
+        "correct": 157,
+        "both": 62,
+        "matched": {
+          "correct": 156,
+          "both": 62
+        },
+        "versus_matched": {
+          "pp": 0.5,
+          "p_swap": 1.0,
+          "lo": -2.5,
+          "hi": 3.5
+        }
+      },
+      "targets": {
+        "80": {
+          "key": "d95t95_11",
+          "edges": 87533,
+          "val": 120,
+          "correct": 128,
+          "both": 46,
+          "matched": {
+            "correct": 118,
+            "both": 31
+          },
+          "versus_matched": {
+            "pp": 5.0,
+            "p_swap": 0.16441323402978014,
+            "lo": -1.5,
+            "hi": 11.5
+          },
+          "met_on_test": true
+        },
+        "90": {
+          "key": "d95t90_09",
+          "edges": 110887,
+          "val": 137,
+          "correct": 147,
+          "both": 57,
+          "matched": {
+            "correct": 130,
+            "both": 41
+          },
+          "versus_matched": {
+            "pp": 8.5,
+            "p_swap": 0.013540275191189721,
+            "lo": 2.5,
+            "hi": 14.5
+          },
+          "met_on_test": true
+        },
+        "95": {
+          "key": "d85t85_08",
+          "edges": 150743,
+          "val": 138,
+          "correct": 148,
+          "both": 56,
+          "matched": {
+            "correct": 134,
+            "both": 47
+          },
+          "versus_matched": {
+            "pp": 7.0,
+            "p_swap": 0.019708652049303055,
+            "lo": 1.5,
+            "hi": 12.5
+          },
+          "met_on_test": false
+        },
+        "100": {
+          "key": "d85t90_11",
+          "edges": 342198,
+          "val": 148,
+          "correct": 157,
+          "both": 62,
+          "matched": {
+            "correct": 156,
+            "both": 62
+          },
+          "versus_matched": {
+            "pp": 0.5,
+            "p_swap": 1.0,
+            "lo": -2.5,
+            "hi": 3.5
+          },
+          "met_on_test": false
+        }
+      }
+    },
+    "peak_certified_minus_ordinary": {
+      "pp": -1.0,
+      "p_swap": 0.625,
+      "lo": -3.0,
+      "hi": 1.0
+    }
+  },
+  {
+    "model": "adapter",
+    "edges": 1022815,
+    "cutoffs": {
+      "85": 922,
+      "90": 959,
+      "95": 990
+    },
+    "empty": {
+      "85": 0,
+      "95": 3,
+      "99": 380
+    },
+    "radii": {
+      "d85t85": 2,
+      "d85t90": 3,
+      "d85t95": 3,
+      "d95t85": 8,
+      "d95t90": 9,
+      "d95t95": 11,
+      "d99t85": 42,
+      "d99t90": 50,
+      "d99t95": 59
+    },
+    "order_changes": 0,
+    "vote_changes": 0,
+    "full": {
+      "correct": 173,
+      "both": 75
+    },
+    "validation_full": {
+      "correct": 161,
+      "both": 65
+    },
+    "counterpart": {
+      "correct": 27,
+      "both": 2
+    },
+    "ordinary": {
+      "peak": {
+        "key": "ordinary_12",
+        "edges": 818252,
+        "val": 162,
+        "correct": 174,
+        "both": 76
+      },
+      "targets": {
+        "80": {
+          "key": "ordinary_04",
+          "edges": 51141,
+          "val": 147,
+          "correct": 154,
+          "both": 57,
+          "met_on_test": true
+        },
+        "90": {
+          "key": "ordinary_04",
+          "edges": 51141,
+          "val": 147,
+          "correct": 154,
+          "both": 57,
+          "met_on_test": false
+        },
+        "95": {
+          "key": "ordinary_07",
+          "edges": 306844,
+          "val": 153,
+          "correct": 166,
+          "both": 67,
+          "met_on_test": true
+        },
+        "100": {
+          "key": "ordinary_11",
+          "edges": 715970,
+          "val": 161,
+          "correct": 172,
+          "both": 74,
+          "met_on_test": false
+        }
+      }
+    },
+    "certified": {
+      "peak": {
+        "key": "d85t90_10",
+        "edges": 223392,
+        "val": 162,
+        "correct": 174,
+        "both": 76,
+        "matched": {
+          "correct": 167,
+          "both": 68
+        },
+        "versus_matched": {
+          "pp": 3.5,
+          "p_swap": 0.11846923828125,
+          "lo": 0.0,
+          "hi": 7.5
+        }
+      },
+      "targets": {
+        "80": {
+          "key": "d95t90_07",
+          "edges": 32613,
+          "val": 130,
+          "correct": 135,
+          "both": 40,
+          "matched": {
+            "correct": 140,
+            "both": 48
+          },
+          "versus_matched": {
+            "pp": -2.5,
+            "p_swap": 0.6162003476983955,
+            "lo": -10.0,
+            "hi": 5.5
+          },
+          "met_on_test": false
+        },
+        "90": {
+          "key": "d95t95_11",
+          "edges": 82465,
+          "val": 148,
+          "correct": 163,
+          "both": 70,
+          "matched": {
+            "correct": 163,
+            "both": 67
+          },
+          "versus_matched": {
+            "pp": 0.0,
+            "p_swap": 1.0,
+            "lo": -4.0,
+            "hi": 4.0
+          },
+          "met_on_test": true
+        },
+        "95": {
+          "key": "d95t90_09",
+          "edges": 106680,
+          "val": 153,
+          "correct": 169,
+          "both": 73,
+          "matched": {
+            "correct": 168,
+            "both": 73
+          },
+          "versus_matched": {
+            "pp": 0.5,
+            "p_swap": 1.0,
+            "lo": -5.0,
+            "hi": 5.5
+          },
+          "met_on_test": true
+        },
+        "100": {
+          "key": "d85t90_10",
+          "edges": 223392,
+          "val": 162,
+          "correct": 174,
+          "both": 76,
+          "matched": {
+            "correct": 167,
+            "both": 68
+          },
+          "versus_matched": {
+            "pp": 3.5,
+            "p_swap": 0.11846923828125,
+            "lo": 0.0,
+            "hi": 7.5
+          },
+          "met_on_test": true
+        }
+      }
+    },
+    "peak_certified_minus_ordinary": {
+      "pp": 0.0,
+      "p_swap": 1.0,
+      "lo": -2.0,
+      "hi": 2.0
+    }
+  }
+]

@@ -59,3 +59,19 @@ def test_select():
         "100": "d85t85_01",
     }
     assert picks["ordinary"]["targets"]["90"] == "ordinary_01"
+
+
+def test_paired_comparisons():
+    import itertools
+
+    from c8_report import holm, sign_flip
+
+    for x in ([1, -2, 1, 0, 2], [0, 0], [1, 1, 1, 1], [-1, -1, -1, 2]):
+        brute = [
+            sum(a * b for a, b in zip(x, sign))
+            for sign in itertools.product([-1, 1], repeat=len(x))
+        ]
+        assert sign_flip(x) == sum(abs(t) >= abs(sum(x)) for t in brute) / len(brute)
+    rows = [{"p_swap": p} for p in [0.04, "", 0.01, 0.012, 1]]
+    holm(rows)
+    assert [r.get("p_holm") for r in rows] == [0.08, None, 0.04, 0.04, 1]

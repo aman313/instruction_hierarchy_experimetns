@@ -1,5 +1,7 @@
 # SingleIH · Qwen3-8B certified circuits
 
+**Follow-up** · [C8 extends the budget to 100% and compares all nine certification settings](C8.md). The findings below cover C1–C7 only.
+
 **The IH adapter improved paired conflict accuracy. The compact certified circuits lost much of the behavior.** For the original synthetic prompt, fine-tuning raised exact next-token accuracy by 7.5 percentage points (paired 95% bootstrap interval +4.0 to +11.0). We found no clear advantage for certification over selecting the same number of edges directly by EAP-IG.
 
 [Protocol](PLAN.md) · [Reproduction](README.md) · [All arm scores](results/tables.csv) · [Counts and paired comparisons](results/summary.json)
