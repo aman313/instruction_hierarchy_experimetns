@@ -39,3 +39,13 @@ Evaluate fixed masks on numerical priority and decision-specific delegation with
 ## Reporting
 
 Keep aggregate results, implementation and reproducibility checks here. Keep raw generations, weights, private account identifiers and operational records outside the repository. Label calibration, incomplete stages, deviations and negative findings explicitly. Use the existing campaign budget, including retries and previously committed costs. No automatic retries or deployment.
+
+## C8 · How much accuracy is recoverable across the full size range?
+
+C4 stopped at a 20% initial budget. Extend it to 30%, 40%, 50%, 60%, 70%, 80%, 90% and 100% for both checkpoints. Keep the original seven smaller budgets, inputs, splits, graph, five-point signed EAP-IG, exact next-token score and reference replacement. Recompute the per-pair scores and compare the original rankings and votes where available.
+
+On validation, evaluate ordinary EAP-IG and all nine combinations from Appendix B.2 of Anani et al. Use deletion probabilities 0.85, 0.95 and 0.99, with probability thresholds 0.85, 0.90 and 0.95. Share the same 1,000 random draws across settings using seed 7301. Count empty draws as no selections. Control the Monte Carlo family error at 0.001 per checkpoint across all nine settings, both directions, 15 budgets and all edges. Record actual inclusion counts and use them as circuit sizes. Reuse the exact unrestricted and counterpart endpoints when the mask is full or empty.
+
+Within each method, select highest validation accuracy, breaking ties by fewer retained edges then lexicographic key. For each of 80%, 90%, 95% and 100% of full-model validation accuracy, independently select the smallest eligible circuit, breaking ties by higher accuracy then key. Compare integer counts without rounding. Freeze all choices before scoring the test split. Test the ordinary curve, the entire certified curve at the validation peak's hyperparameters, and any additional target winners. Evaluate ordinary EAP-IG with exactly the same number of edges as each tested certified circuit, including non-grid sizes. These extra controls are excluded from selection.
+
+Show both peak choices and whether each selected size reaches its target on test. Report paired bootstrap differences over word pairs. The test split was previously reported in C1–C7, so this is a follow-up using those splits. A full graph always recovers 100%, and the peak can exceed full accuracy. Neither observation establishes that certification helps at equal size. The paper also uses 100 discovery examples. Here the unit is a word pair, and the model and tasks differ.
